@@ -4,25 +4,31 @@ html, body {
   font-family: "Trebuchet MS", "Nunito", system-ui, sans-serif; color: #4a2c1d;
   user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none;
 }
-#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+/* #app is the game's own screen. main.js sizes it to the part of the browser
+   window you can actually see (phone toolbars change that), and on a phone held
+   upright it turns the whole game sideways so it fills the screen. Sizes below
+   use cqh/cqw (a share of #app), so they follow it either way. */
+#app { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh;
+  overflow: hidden; container-type: size; transform-origin: 0 0; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 [hidden] { display: none !important; }
 
-.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+.screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); }
 .screen.hud { display: block; pointer-events: none; padding: 0; }
 .hud > * { pointer-events: auto; }
 #title, #levels, #error { background: rgba(143, 211, 255, 0.55); }
 
 .panel { background: #fff8ee; border: 5px solid #e8873a; border-radius: 28px; padding: 18px 28px;
-  text-align: center; box-shadow: 0 8px 0 #c2621d; max-height: 96vh; overflow: auto; }
-.panel.wide { width: min(900px, 96vw); }
-h1 { margin: 0; font-size: clamp(36px, 9vh, 72px); color: #e8873a; letter-spacing: 1px;
+  text-align: center; box-shadow: 0 8px 0 #c2621d; max-height: 96vh; max-height: 96cqh; overflow: auto; }
+.panel.wide { width: min(900px, 96vw); width: min(900px, 96cqw); }
+h1 { margin: 0; font-size: clamp(36px, 9vh, 72px); font-size: clamp(30px, 9cqh, 72px); color: #e8873a; letter-spacing: 1px;
   text-shadow: 0 4px 0 #ffd9b3; }
-h2 { margin: 4px 0 12px; font-size: clamp(26px, 6vh, 44px); color: #e8873a; }
-p { margin: 6px 0; font-size: clamp(16px, 3.5vh, 22px); }
+h2 { margin: 4px 0 12px; font-size: clamp(26px, 6vh, 44px); font-size: clamp(22px, 6cqh, 44px); color: #e8873a; }
+p { margin: 6px 0; font-size: clamp(16px, 3.5vh, 22px); font-size: clamp(14px, 3.5cqh, 22px); }
 
 button { font-family: inherit; cursor: pointer; border: none; }
-.big-btn { font-size: clamp(24px, 6vh, 38px); font-weight: bold; color: #fff; background: #ff6b9a;
+.big-btn { font-size: clamp(24px, 6vh, 38px); font-size: clamp(20px, 6cqh, 38px); font-weight: bold; color: #fff; background: #ff6b9a;
   padding: 10px 42px; border-radius: 999px; box-shadow: 0 6px 0 #c2185b; margin: 8px; }
 .big-btn.alt { background: #7bc8f6; box-shadow: 0 6px 0 #3a86c8; }
 .big-btn:active, .round-btn:active, .level-btn:active { transform: translateY(4px); box-shadow: none; }
@@ -30,7 +36,8 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .small-btn { font-size: 20px; background: transparent; color: #a0522d; text-decoration: underline; margin-top: 6px; }
 
 .pup-icon { width: 110px; height: 110px; display: block; margin: 4px auto; }
-.pup-icon.big { width: clamp(90px, 28vh, 170px); height: clamp(90px, 28vh, 170px); }
+.pup-icon.big { width: clamp(90px, 28vh, 170px); height: clamp(90px, 28vh, 170px);
+  width: clamp(70px, 24cqh, 170px); height: clamp(70px, 24cqh, 170px); }
 
 #level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 8px; }
 .level-btn { background: #ffd23f; border-radius: 20px; padding: 10px 6px; box-shadow: 0 6px 0 #d9a400;
@@ -49,8 +56,8 @@ button { font-family: inherit; cursor: pointer; border: none; }
 #score { font-size: 30px; font-weight: bold; color: #fff; text-shadow: 0 3px 0 #c2185b, 0 0 6px #c2185b; }
 
 .bubble { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); background: #fff8ee;
-  border: 4px solid #e8873a; border-radius: 22px; padding: 10px 22px; font-size: clamp(18px, 4vh, 28px);
-  font-weight: bold; pointer-events: none; text-align: center; max-width: 80vw; }
+  border: 4px solid #e8873a; border-radius: 22px; padding: 10px 22px; font-size: clamp(18px, 4vh, 28px); font-size: clamp(16px, 4cqh, 28px);
+  font-weight: bold; pointer-events: none; text-align: center; max-width: 80vw; max-width: 80cqw; }
 .bubble.tap { top: auto; bottom: 14%; background: #fff59d; border-color: #ff6b9a; animation: pulse 0.6s infinite alternate; }
 @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.12); } }
 
@@ -60,3 +67,13 @@ button { font-family: inherit; cursor: pointer; border: none; }
 #result-score { font-size: 22px; margin: 4px 0; }
 .row { display: flex; justify-content: center; flex-wrap: wrap; }
 #error-list { text-align: left; font-size: 18px; color: #b00020; }
+
+/* Short screens (a phone on its side): smaller level buttons so more fit. */
+@container (max-height: 480px) {
+  #level-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .level-btn { padding: 4px 4px; }
+  .level-btn .num { font-size: 24px; }
+  .level-btn .name { font-size: 13px; min-height: 0; }
+  .level-btn .stars { font-size: 18px; }
+  .panel { padding: 10px 16px; }
+}

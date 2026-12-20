@@ -112,7 +112,7 @@ async function start() {
   }
 
   $('#btn-play').addEventListener('click', () => { sound.unlock(); buildLevelGrid(); show('levels'); });
-  $('#btn-levels-back').addEventListener('click', () => show('title'));
+  $('#btn-levels-back').addEventListener('click', () => { show('title'); drawTitlePup(); });
   $('#btn-home').addEventListener('click', () => { game = null; buildLevelGrid(); show('levels'); });
   $('#btn-restart').addEventListener('click', () => game && playLevel(game.levelIndex));
   $('#btn-again').addEventListener('click', () => playLevel(game.levelIndex));
@@ -124,12 +124,44 @@ async function start() {
   paintSound();
   titleIcon.addEventListener('click', () => { titlePupIndex += 1; drawTitlePup(); sound.unlock(); sound.play('yip'); });
 
+  // ------------------------------------------------------------ screen fit
+  // Size the game to the part of the window you can actually see. Phone
+  // browsers count their toolbar in 100vh, which cut off the bottom. On a phone
+  // held upright the game turns sideways to fill the screen (the Android app is
+  // always sideways, so this never happens there).
+  const app = $('#app');
+  let rotated = false;
+  function fitScreen() {
+    const vv = window.visualViewport;
+    const w = Math.round(vv ? vv.width : window.innerWidth);
+    const h = Math.round(vv ? vv.height : window.innerHeight);
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+    rotated = h > w && (coarse || w < 600);
+    app.style.width = `${rotated ? h : w}px`;
+    app.style.height = `${rotated ? w : h}px`;
+    app.style.transform = rotated ? `translateX(${w}px) rotate(90deg)` : '';
+    renderer.resize();
+    if (titleIcon.clientWidth) drawTitlePup();
+  }
+  window.addEventListener('resize', fitScreen);
+  window.visualViewport?.addEventListener('resize', fitScreen);
+  window.addEventListener('orientationchange', () => setTimeout(fitScreen, 250));
+  fitScreen();
+
+  // Touch position on the game, in the game's own (maybe turned) layout.
+  function pointerXY(ev) {
+    if (!rotated) return { x: ev.offsetX, y: ev.offsetY };
+    const r = canvas.getBoundingClientRect();
+    return { x: ev.clientY - r.top, y: r.right - ev.clientX };
+  }
+
   // ------------------------------------------------------------ touch
   let drag = null;
   canvas.addEventListener('pointerdown', (ev) => {
     if (!game) return;
     sound.unlock();
-    const w = renderer.toWorld(ev.offsetX, ev.offsetY);
+    const p = pointerXY(ev);
+    const w = renderer.toWorld(p.x, p.y);
     if (game.state === 'aiming' && game.current) {
       canvas.setPointerCapture(ev.pointerId);
       const near = Math.hypot(w.x - LAUNCHER.x, w.y - LAUNCHER.y) < 130;
@@ -143,7 +175,8 @@ async function start() {
   });
   canvas.addEventListener('pointermove', (ev) => {
     if (!drag || drag.id !== ev.pointerId || !game) return;
-    const w = renderer.toWorld(ev.offsetX, ev.offsetY);
+    const p = pointerXY(ev);
+    const w = renderer.toWorld(p.x, p.y);
     if (drag.near) game.setPull(w.x - LAUNCHER.x, w.y - LAUNCHER.y);
     else game.setPull(w.x - drag.sx, w.y - drag.sy);
   });
@@ -154,7 +187,6 @@ async function start() {
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', (ev) => { drag = null; if (game) game.setPull(0, 0); void ev; });
-  window.addEventListener('resize', () => renderer.resize());
 
   // ------------------------------------------------------------ loop
   let last = performance.now();
