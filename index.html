@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#8fd3ff">
+  <title>Squish Pooch</title>
+  <meta name="claude:search" content="A kid-friendly physics game where you pull back and launch round shiba pups at wobbly towers of wood, glass and jelly. Topple the towers and pop the squeaky targets into confetti to earn up to three stars on each level. A launch-and-topple game for phones and desktop browsers.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <section id="title" class="screen">
+    <div class="panel">
+      <h1 id="title-text">Squish Pooch</h1>
+      <p id="subtitle-text"></p>
+      <canvas id="title-pup" class="pup-icon big" title="Tap me!"></canvas>
+      <button id="btn-play" class="big-btn">Play</button>
+      <p id="version-text" class="version"></p>
+    </div>
+  </section>
+
+  <section id="levels" class="screen" hidden>
+    <div class="panel wide">
+      <h2>Pick a level</h2>
+      <div id="level-grid"></div>
+      <button id="btn-levels-back" class="small-btn">Back</button>
+    </div>
+  </section>
+
+  <section id="play" class="screen hud" hidden>
+    <div class="hud-top">
+      <button id="btn-home" class="round-btn" aria-label="Levels">☰</button>
+      <button id="btn-restart" class="round-btn" aria-label="Start over">↻</button>
+      <button id="btn-sound" class="round-btn" aria-label="Sound on or off">🔊</button>
+      <span id="level-name"></span>
+      <span class="spacer"></span>
+      <span id="score">0</span>
+    </div>
+    <div id="hint" class="bubble"></div>
+    <div id="tap-hint" class="bubble tap" hidden>Tap!</div>
+    <div id="result" class="overlay" hidden>
+      <div class="panel">
+        <h2 id="result-title"></h2>
+        <canvas id="result-pup" class="pup-icon"></canvas>
+        <div id="result-stars"></div>
+        <div id="result-score"></div>
+        <div class="row">
+          <button id="btn-again" class="big-btn alt">Again</button>
+          <button id="btn-next" class="big-btn">Next</button>
+        </div>
+        <button id="btn-result-levels" class="small-btn">Levels</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="error" class="screen" hidden>
+    <div class="panel wide">
+      <h2>Oops, a data file needs a fix</h2>
+      <ul id="error-list"></ul>
+      <p>Fix the file in <code>web/data/</code> and build again.</p>
+    </div>
+  </section>
+
+  <script src="vendor/matter.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

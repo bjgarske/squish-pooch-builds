@@ -1,0 +1,7 @@
+{
+  "cardboard": { "density": 0.0008, "friction": 0.7, "restitution": 0.05, "strength": 6,   "color": "#d9a66b", "edge": "#a8743d", "pattern": "stripes" },
+  "wood":      { "density": 0.0016, "friction": 0.8, "restitution": 0.05, "strength": 14,  "color": "#c98a4b", "edge": "#7e4f25", "pattern": "grain" },
+  "brick":     { "density": 0.0032, "friction": 0.9, "restitution": 0.02, "strength": 30,  "color": "#e07a5f", "edge": "#9c4a33", "pattern": "bricks" },
+  "jelly":     { "density": 0.0010, "friction": 0.3, "restitution": 0.6,  "strength": 0,   "color": "#ff8fd1", "edge": "#d1559d", "pattern": "shine" },
+  "stone":     { "density": 0.0040, "friction": 0.9, "restitution": 0.0,  "strength": 0,   "color": "#a8b3bd", "edge": "#6f7b85", "pattern": "dots" }
+}

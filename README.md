@@ -2,7 +2,9 @@
 
 Squish Pooch is a small, ad-free launch-and-topple game for Android: fling a pup, knock the towers over, and watch them pop into confetti. It has no ads, no purchases, no tracking and works offline.
 
-This page only holds the Android builds. Each release has one `.apk` file to install.
+Play it in a browser: https://bjgarske.github.io/squish-pooch-builds/
+
+This repo holds the browser version and the Android builds. Each release has one `.apk` file to install.
 
 ## Install on an Android phone
 

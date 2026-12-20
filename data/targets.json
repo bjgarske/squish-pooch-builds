@@ -1,0 +1,5 @@
+{
+  "squeaky":     { "name": "Squeaky",     "radius": 24, "density": 0.001, "toughness": 2.5, "color": "#ffd23f", "spot": "#ff9f1c", "points": 500 },
+  "big-squeaky": { "name": "Big Squeaky", "radius": 36, "density": 0.001, "toughness": 5,   "color": "#7bdff2", "spot": "#3a86ff", "points": 1000 },
+  "bun-squeaky": { "name": "Bun Squeaky", "radius": 28, "density": 0.001, "toughness": 3.5, "color": "#c3f584", "spot": "#5aa832", "points": 700 }
+}

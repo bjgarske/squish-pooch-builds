@@ -1,0 +1,10 @@
+{
+  "mochi":   { "name": "Mochi",   "radius": 30, "density": 0.004, "fur": "#e8873a", "cream": "#fff1dc", "ability": "none",
+               "about": "The classic. Round, orange and ready." },
+  "kuro":    { "name": "Kuro",    "radius": 40, "density": 0.006, "fur": "#3b2f2a", "cream": "#f3d7b5", "ability": "none",
+               "about": "Extra big and extra heavy. Smashes bricks." },
+  "goma":    { "name": "Goma",    "radius": 26, "density": 0.004, "fur": "#b9774a", "cream": "#fbe6cc", "ability": "split",
+               "about": "Tap the screen while Goma flies to make three pups!" },
+  "daifuku": { "name": "Daifuku", "radius": 28, "density": 0.004, "fur": "#f4e3c8", "cream": "#ffffff", "ability": "grow",
+               "about": "Tap the screen while Daifuku flies to puff up huge!" }
+}
