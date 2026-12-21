@@ -22,6 +22,11 @@ export function checkData(data) {
   const problems = [];
   const say = (where, msg) => problems.push(`${where}: ${msg}`);
 
+  const fb = data.game?.feedbackUrl;
+  if (fb !== undefined && (typeof fb !== 'string' || (fb !== '' && !/^https:\/\/\S+$/.test(fb)))) {
+    say('game.json', 'feedbackUrl should be "" (off) or the https:// web app link from Google Apps Script');
+  }
+
   for (const [id, m] of Object.entries(data.materials ?? {})) {
     for (const k of ['density', 'friction', 'restitution', 'strength']) {
       if (!num(m[k])) say(`materials.json "${id}"`, `${k} should be a number`);

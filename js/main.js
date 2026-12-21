@@ -4,6 +4,7 @@ import { loadData, checkData } from './data.js';
 import { createGame, LAUNCHER, STEP_MS } from './game.js';
 import { createRenderer } from './render.js';
 import { createSound } from './sound.js';
+import { createAttemptCounter, buildFeedbackRow, sendFeedback } from './feedback.js';
 
 const $ = (sel) => document.querySelector(sel);
 const STORE = 'squish-pooch-stars';
@@ -62,6 +63,7 @@ async function start() {
   let game = null;
   let texts = [];
   let hintTimer = 0;
+  const attempts = createAttemptCounter();
 
   // ------------------------------------------------------------ menus
   const titlePups = Object.keys(data.shibas);
@@ -78,13 +80,16 @@ async function start() {
       const got = stars[i] ?? 0;
       btn.innerHTML = `<span class="num">${i + 1}</span><span class="name"></span><span class="stars">${'★'.repeat(got)}${'☆'.repeat(3 - got)}</span>`;
       btn.querySelector('.name').textContent = lv.name ?? `Level ${i + 1}`;
-      btn.addEventListener('click', () => playLevel(i));
+      btn.addEventListener('click', () => playLevel(i, true));
       grid.append(btn);
     });
   }
 
-  function playLevel(i) {
+  // fresh: opened from the level list or a thumb, so the try count starts over.
+  function playLevel(i, fresh = false) {
     sound.unlock();
+    if (fresh) attempts.reset();
+    attempts.start(i);
     game = createGame(Matter, data, i);
     texts = [];
     hintTimer = 0;
@@ -106,7 +111,7 @@ async function start() {
     $('#result-title').textContent = won ? 'Squished it!' : 'So close!';
     $('#result-stars').textContent = won ? '★'.repeat(game.stars) + '☆'.repeat(3 - game.stars) : '';
     $('#result-score').textContent = `Score ${game.score}`;
-    $('#btn-next').hidden = !won || i + 1 >= data.levels.length;
+    $('#thumbs').hidden = !won;
     renderer.drawIcon($('#result-pup'), game.level.shibas[0], won);
     $('#result').hidden = false;
   }
@@ -116,7 +121,20 @@ async function start() {
   $('#btn-home').addEventListener('click', () => { game = null; buildLevelGrid(); show('levels'); });
   $('#btn-restart').addEventListener('click', () => game && playLevel(game.levelIndex));
   $('#btn-again').addEventListener('click', () => playLevel(game.levelIndex));
-  $('#btn-next').addEventListener('click', () => playLevel(game.levelIndex + 1));
+  // Thumbs up or down: send one row to the feedback sheet (if set up and
+  // online), then go on to the next level, or back to the list after the last.
+  function thumb(dir) {
+    if (!game || game.state !== 'won') return;
+    const i = game.levelIndex;
+    sendFeedback(data.game.feedbackUrl, buildFeedbackRow({
+      version: data.game.version, levelIndex: i, thumb: dir,
+      attempts: attempts.attempts, pups: game.shotsTaken, stars: game.stars,
+    }));
+    if (i + 1 < data.levels.length) playLevel(i + 1, true);
+    else { game = null; buildLevelGrid(); show('levels'); }
+  }
+  $('#btn-thumb-up').addEventListener('click', () => thumb('up'));
+  $('#btn-thumb-down').addEventListener('click', () => thumb('down'));
   $('#btn-result-levels').addEventListener('click', () => { game = null; buildLevelGrid(); show('levels'); });
   const soundBtn = $('#btn-sound');
   const paintSound = () => { soundBtn.textContent = sound.muted ? '🔇' : '🔊'; };
