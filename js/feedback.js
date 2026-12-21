@@ -1,5 +1,6 @@
-// Level feedback: after a win the kid taps thumbs up or thumbs down, and one
-// row goes to Benton's Google Sheet (see tools/feedback-sheet.gs and README).
+// Level feedback: after a win the kid taps thumbs up or thumbs down; after a
+// loss the kid can tap Again or thumbs down. Each thumb tap sends one
+// row to Benton's Google Sheet (see tools/feedback-sheet.gs and README).
 // Online only: if there is no internet or the send fails, the row is dropped
 // and the game carries on. Nothing personal is sent, only the numbers below.
 
@@ -31,6 +32,31 @@ export function buildFeedbackRow({ version, levelIndex, thumb, attempts, pups, s
     pups,
     stars,
   };
+}
+
+// What the result screen shows. A win offers Again, 👍 and 👎 (plus the small
+// Levels button). A loss offers only two big buttons: Again and 👎.
+export function resultButtons(won) {
+  return won
+    ? { again: true, up: true, down: true, levels: true }
+    : { again: true, up: false, down: true, levels: false };
+}
+
+// The row for a thumb tap on the result screen. A lost level is always a
+// thumbs down with 0 stars; attempts and pups are counted the same as a win.
+export function resultFeedbackRow({ won, version, levelIndex, thumb, attempts, pups, stars, now }) {
+  return buildFeedbackRow({
+    version, levelIndex, attempts, pups, now,
+    thumb: won ? thumb : 'down',
+    stars: won ? stars : 0,
+  });
+}
+
+// Where a thumb tap goes: after a win, the next level (or the level list after
+// the last one); after a loss, back to the level list.
+export function afterThumb({ won, levelIndex, levelCount }) {
+  if (won && levelIndex + 1 < levelCount) return { go: 'level', levelIndex: levelIndex + 1 };
+  return { go: 'levels' };
 }
 
 // Fire and forget. Returns true if a send was started, false if skipped.
