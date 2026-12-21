@@ -4,18 +4,24 @@ import { loadData, checkData } from './data.js';
 import { createGame, LAUNCHER, STEP_MS } from './game.js';
 import { createRenderer } from './render.js';
 import { createSound } from './sound.js';
-import { createAttemptCounter, resultButtons, resultFeedbackRow, afterThumb, sendFeedback } from './feedback.js';
+import { readStars, starsToSave } from './stars.js';
+import { createAttemptCounter, resultButtons, resultFeedbackRow, afterThumb, sendFeedback, playSeconds } from './feedback.js';
 
 const $ = (sel) => document.querySelector(sel);
 const STORE = 'squish-pooch-stars';
 
 // Saved stars. Some browsers (private windows, sandboxed web pages) block
 // storage, so the game keeps playing without saving instead of stopping.
-function loadStars() {
-  try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { return {}; }
-}
+// Stars are kept by level id, so they stay with a level when levels move.
 function saveStars(stars) {
-  try { localStorage.setItem(STORE, JSON.stringify(stars)); } catch { /* not saved here */ }
+  try { localStorage.setItem(STORE, JSON.stringify(starsToSave(stars))); } catch { /* not saved here */ }
+}
+function loadStars() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { return {}; }
+  const { stars, moved } = readStars(saved);
+  if (moved) saveStars(stars); // an old save, kept by level number: store it the new way
+  return stars;
 }
 
 function show(id) {
@@ -77,7 +83,7 @@ async function start() {
     data.levels.forEach((lv, i) => {
       const btn = document.createElement('button');
       btn.className = 'level-btn';
-      const got = stars[i] ?? 0;
+      const got = stars[lv.id] ?? 0;
       btn.innerHTML = `<span class="num">${i + 1}</span><span class="name"></span><span class="stars">${'★'.repeat(got)}${'☆'.repeat(3 - got)}</span>`;
       btn.querySelector('.name').textContent = lv.name ?? `Level ${i + 1}`;
       btn.addEventListener('click', () => playLevel(i, true));
@@ -103,9 +109,9 @@ async function start() {
 
   function endLevel() {
     const won = game.state === 'won';
-    const i = game.levelIndex;
-    if (won && (stars[i] ?? 0) < game.stars) {
-      stars[i] = game.stars;
+    const id = game.level.id;
+    if (won && (stars[id] ?? 0) < game.stars) {
+      stars[id] = game.stars;
       saveStars(stars);
     }
     $('#result-title').textContent = won ? 'Squished it!' : 'So close!';
@@ -133,8 +139,9 @@ async function start() {
     const won = game.state === 'won';
     const i = game.levelIndex;
     sendFeedback(data.game.feedbackUrl, resultFeedbackRow({
-      won, version: data.game.version, levelIndex: i, thumb: dir,
+      won, version: data.game.version, levelId: game.level.id, thumb: dir,
       attempts: attempts.attempts, pups: game.shotsTaken, stars: game.stars,
+      seconds: playSeconds(game.steps, STEP_MS),
     }));
     const next = afterThumb({ won, levelIndex: i, levelCount: data.levels.length });
     if (next.go === 'level') playLevel(next.levelIndex, true);

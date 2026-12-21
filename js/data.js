@@ -49,8 +49,16 @@ export function checkData(data) {
     say('levels.json', 'needs at least one level');
     return problems;
   }
+  const seenIds = new Set();
   data.levels.forEach((lv, i) => {
     const where = `levels.json level ${i + 1}${lv.name ? ` "${lv.name}"` : ''}`;
+    // The id is the level's number for good: saved stars and the feedback
+    // sheet use it, so the level can be moved or renamed and stay itself.
+    if (!Number.isInteger(lv.id) || lv.id < 1 || lv.id > 9999) {
+      say(where, 'needs an "id": a whole number from 1 to 9999 that no other level has ever used');
+    } else if (seenIds.has(lv.id)) {
+      say(where, `has the same id ${lv.id} as another level (each level needs its own)`);
+    } else seenIds.add(lv.id);
     if (!Array.isArray(lv.shibas) || lv.shibas.length === 0) say(where, 'needs at least one shiba');
     for (const s of lv.shibas ?? []) if (!data.shibas[s]) say(where, `unknown shiba "${s}" (add it to shibas.json)`);
     if (!Array.isArray(lv.targets) || lv.targets.length === 0) say(where, 'needs at least one target');

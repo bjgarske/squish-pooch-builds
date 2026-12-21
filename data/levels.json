@@ -1,5 +1,6 @@
 [
   {
+    "id": 1,
     "name": "Hello, Squeaky!",
     "hint": "Pull the pup back, aim, and let go!",
     "shibas": ["mochi", "mochi", "mochi"],
@@ -14,6 +15,7 @@
     ]
   },
   {
+    "id": 2,
     "name": "Wooden Wobble",
     "hint": "Wood is tougher than cardboard. Fling harder!",
     "shibas": ["mochi", "mochi", "mochi"],
@@ -35,6 +37,7 @@
     ]
   },
   {
+    "id": 3,
     "name": "Brick by Brick",
     "hint": "Meet Kuro! Big pups break bricks.",
     "shibas": ["kuro", "kuro", "mochi"],
@@ -53,6 +56,7 @@
     ]
   },
   {
+    "id": 4,
     "name": "Jelly Jiggle",
     "hint": "Meet Goma! Tap the screen in the air to make three pups.",
     "shibas": ["goma", "goma", "mochi"],
@@ -74,6 +78,7 @@
     ]
   },
   {
+    "id": 5,
     "name": "Up on the Rock",
     "hint": "Meet Daifuku! Tap in the air to puff up huge.",
     "shibas": ["daifuku", "mochi", "kuro"],
@@ -90,6 +95,7 @@
     ]
   },
   {
+    "id": 6,
     "name": "Squeaky Party",
     "hint": "Everybody's here. Use all your pups!",
     "shibas": ["kuro", "goma", "daifuku", "mochi", "mochi"],
@@ -121,6 +127,7 @@
     ]
   },
   {
+    "id": 7,
     "name": "Sky Scraper",
     "hint": "Topple it from the top or knock out the bottom!",
     "shibas": ["mochi", "mochi", "kuro"],
@@ -149,6 +156,110 @@
     ]
   },
   {
+    "id": 14,
+    "name": "Twin Towers",
+    "hint": "Two towers! Which one falls first?",
+    "shibas": ["kuro", "goma", "mochi"],
+    "blocks": [
+      {"x": 960, "up": 0, "w": 22, "h": 85, "material": "brick"},
+      {"x": 1040, "up": 0, "w": 22, "h": 85, "material": "brick"},
+      {"x": 1000, "up": 85, "w": 108, "h": 20, "material": "brick"},
+      {"x": 960, "up": 105, "w": 22, "h": 85, "material": "wood"},
+      {"x": 1040, "up": 105, "w": 22, "h": 85, "material": "wood"},
+      {"x": 1000, "up": 190, "w": 108, "h": 20, "material": "wood"},
+      {"x": 960, "up": 210, "w": 22, "h": 85, "material": "cardboard"},
+      {"x": 1040, "up": 210, "w": 22, "h": 85, "material": "cardboard"},
+      {"x": 1000, "up": 295, "w": 108, "h": 20, "material": "cardboard"},
+      {"x": 1340, "up": 0, "w": 22, "h": 85, "material": "brick"},
+      {"x": 1420, "up": 0, "w": 22, "h": 85, "material": "brick"},
+      {"x": 1380, "up": 85, "w": 108, "h": 20, "material": "brick"},
+      {"x": 1340, "up": 105, "w": 22, "h": 85, "material": "wood"},
+      {"x": 1420, "up": 105, "w": 22, "h": 85, "material": "wood"},
+      {"x": 1380, "up": 190, "w": 108, "h": 20, "material": "wood"}
+    ],
+    "targets": [
+      {"x": 1000, "up": 105, "type": "squeaky"},
+      {"x": 1000, "up": 315, "type": "squeaky"},
+      {"x": 1380, "up": 0, "type": "bun-squeaky"},
+      {"x": 1380, "up": 210, "type": "big-squeaky"}
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Double Decker",
+    "hint": "A two-floor Squeaky house. Bring the whole thing down!",
+    "shibas": ["kuro", "goma", "daifuku", "mochi"],
+    "blocks": [
+      {"x": 1000, "up": 0, "w": 22, "h": 90, "material": "brick"},
+      {"x": 1120, "up": 0, "w": 22, "h": 90, "material": "brick"},
+      {"x": 1240, "up": 0, "w": 22, "h": 90, "material": "brick"},
+      {"x": 1360, "up": 0, "w": 22, "h": 90, "material": "brick"},
+      {"x": 1060, "up": 90, "w": 120, "h": 20, "material": "wood"},
+      {"x": 1180, "up": 90, "w": 120, "h": 20, "material": "wood"},
+      {"x": 1300, "up": 90, "w": 120, "h": 20, "material": "wood"},
+      {"x": 1060, "up": 110, "w": 20, "h": 80, "material": "cardboard"},
+      {"x": 1180, "up": 110, "w": 20, "h": 80, "material": "cardboard"},
+      {"x": 1300, "up": 110, "w": 20, "h": 80, "material": "cardboard"},
+      {"x": 1120, "up": 190, "w": 120, "h": 18, "material": "cardboard"},
+      {"x": 1240, "up": 190, "w": 120, "h": 18, "material": "cardboard"}
+    ],
+    "targets": [
+      {"x": 1060, "up": 0, "type": "squeaky"},
+      {"x": 1180, "up": 0, "type": "big-squeaky"},
+      {"x": 1300, "up": 0, "type": "bun-squeaky"},
+      {"x": 1120, "up": 110, "type": "squeaky"},
+      {"x": 1240, "up": 110, "type": "squeaky"},
+      {"x": 1180, "up": 208, "type": "squeaky"}
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Wobbly Ladder",
+    "hint": "A tall wooden tower. Hit the top and watch it wobble!",
+    "shibas": ["mochi", "daifuku", "mochi", "kuro"],
+    "blocks": [
+      {"x": 1110, "up": 0, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1190, "up": 0, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1150, "up": 70, "w": 110, "h": 16, "material": "wood"},
+      {"x": 1110, "up": 86, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1190, "up": 86, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1150, "up": 156, "w": 110, "h": 16, "material": "wood"},
+      {"x": 1110, "up": 172, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1190, "up": 172, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1150, "up": 242, "w": 110, "h": 16, "material": "wood"}
+    ],
+    "targets": [
+      {"x": 1150, "up": 0, "type": "squeaky"},
+      {"x": 1150, "up": 86, "type": "squeaky"},
+      {"x": 1150, "up": 172, "type": "squeaky"},
+      {"x": 1150, "up": 258, "type": "squeaky"}
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Big Brick Barn",
+    "hint": "A big brick barn with hay bales. Send Kuro to knock!",
+    "shibas": ["kuro", "kuro", "daifuku", "mochi"],
+    "blocks": [
+      {"x": 1100, "up": 0, "w": 24, "h": 110, "material": "brick"},
+      {"x": 1300, "up": 0, "w": 24, "h": 110, "material": "brick"},
+      {"x": 1200, "up": 110, "w": 230, "h": 20, "material": "brick"},
+      {"x": 1130, "up": 130, "w": 20, "h": 60, "material": "wood"},
+      {"x": 1270, "up": 130, "w": 20, "h": 60, "material": "wood"},
+      {"x": 1200, "up": 190, "w": 170, "h": 18, "material": "wood"},
+      {"x": 1420, "up": 0, "w": 60, "h": 60, "material": "cardboard"},
+      {"x": 1420, "up": 60, "w": 60, "h": 60, "material": "cardboard"}
+    ],
+    "targets": [
+      {"x": 1220, "up": 0, "type": "big-squeaky"},
+      {"x": 1140, "up": 0, "type": "squeaky"},
+      {"x": 1200, "up": 130, "type": "squeaky"},
+      {"x": 1200, "up": 208, "type": "squeaky"},
+      {"x": 1420, "up": 120, "type": "bun-squeaky"}
+    ]
+  },
+  {
+    "id": 8,
     "name": "Hide and Seek",
     "hint": "The Squeakies are hiding! Fling high over the wall.",
     "shibas": ["daifuku", "kuro", "mochi"],
@@ -179,6 +290,7 @@
     ]
   },
   {
+    "id": 9,
     "name": "Jelly Fortress",
     "hint": "Jelly walls bounce pups away. Try going over them!",
     "shibas": ["goma", "kuro", "mochi"],
@@ -201,6 +313,7 @@
     ]
   },
   {
+    "id": 10,
     "name": "Rock Bridge",
     "hint": "One Squeaky is hiding under the bridge!",
     "shibas": ["kuro", "goma", "daifuku"],
@@ -225,6 +338,7 @@
     ]
   },
   {
+    "id": 11,
     "name": "Squeaky Castle",
     "hint": "Brick towers are tough. Send Kuro!",
     "shibas": ["kuro", "goma", "mochi"],
@@ -255,6 +369,7 @@
     ]
   },
   {
+    "id": 12,
     "name": "Grand Finale",
     "hint": "The biggest Squeaky party yet. Good luck, pups!",
     "shibas": ["kuro", "goma", "daifuku", "mochi"],
@@ -285,6 +400,7 @@
     ]
   },
   {
+    "id": 13,
     "name": "Hilltop Hideout",
     "hint": "Some Squeakies are up the hill, one hides behind the jelly.",
     "shibas": ["mochi", "goma", "kuro"],
@@ -309,34 +425,7 @@
     ]
   },
   {
-    "name": "Twin Towers",
-    "hint": "Two towers! Which one falls first?",
-    "shibas": ["kuro", "goma", "mochi"],
-    "blocks": [
-      {"x": 960, "up": 0, "w": 22, "h": 85, "material": "brick"},
-      {"x": 1040, "up": 0, "w": 22, "h": 85, "material": "brick"},
-      {"x": 1000, "up": 85, "w": 108, "h": 20, "material": "brick"},
-      {"x": 960, "up": 105, "w": 22, "h": 85, "material": "wood"},
-      {"x": 1040, "up": 105, "w": 22, "h": 85, "material": "wood"},
-      {"x": 1000, "up": 190, "w": 108, "h": 20, "material": "wood"},
-      {"x": 960, "up": 210, "w": 22, "h": 85, "material": "cardboard"},
-      {"x": 1040, "up": 210, "w": 22, "h": 85, "material": "cardboard"},
-      {"x": 1000, "up": 295, "w": 108, "h": 20, "material": "cardboard"},
-      {"x": 1340, "up": 0, "w": 22, "h": 85, "material": "brick"},
-      {"x": 1420, "up": 0, "w": 22, "h": 85, "material": "brick"},
-      {"x": 1380, "up": 85, "w": 108, "h": 20, "material": "brick"},
-      {"x": 1340, "up": 105, "w": 22, "h": 85, "material": "wood"},
-      {"x": 1420, "up": 105, "w": 22, "h": 85, "material": "wood"},
-      {"x": 1380, "up": 190, "w": 108, "h": 20, "material": "wood"}
-    ],
-    "targets": [
-      {"x": 1000, "up": 105, "type": "squeaky"},
-      {"x": 1000, "up": 315, "type": "squeaky"},
-      {"x": 1380, "up": 0, "type": "bun-squeaky"},
-      {"x": 1380, "up": 210, "type": "big-squeaky"}
-    ]
-  },
-  {
+    "id": 15,
     "name": "Under the Ledge",
     "hint": "A rock roof keeps the Squeakies dry. Bounce one in low!",
     "shibas": ["daifuku", "kuro", "goma"],
@@ -356,6 +445,7 @@
     ]
   },
   {
+    "id": 16,
     "name": "Tall Twins",
     "hint": "Super tall towers. Topple them from the top!",
     "shibas": ["kuro", "goma", "daifuku"],
@@ -402,6 +492,7 @@
     ]
   },
   {
+    "id": 17,
     "name": "Jelly Jail",
     "hint": "Jelly walls won't break. Knock the roofs off!",
     "shibas": ["goma", "goma", "kuro"],
@@ -429,6 +520,183 @@
     ]
   },
   {
+    "id": 22,
+    "name": "Bouncy Ball Pit",
+    "hint": "Squeakies are hiding in the jelly balls. Bounce in!",
+    "shibas": ["mochi", "goma", "daifuku"],
+    "blocks": [
+      {"x": 1000, "up": 0, "shape": "round", "r": 30, "material": "jelly"},
+      {"x": 1120, "up": 0, "shape": "round", "r": 30, "material": "jelly"},
+      {"x": 1240, "up": 0, "shape": "round", "r": 30, "material": "jelly"},
+      {"x": 1300, "up": 0, "w": 22, "h": 90, "material": "wood"},
+      {"x": 1400, "up": 0, "w": 22, "h": 90, "material": "wood"},
+      {"x": 1350, "up": 90, "w": 130, "h": 20, "material": "wood"},
+      {"x": 1460, "up": 0, "w": 20, "h": 60, "material": "cardboard"},
+      {"x": 1540, "up": 0, "w": 20, "h": 60, "material": "cardboard"},
+      {"x": 1500, "up": 60, "w": 104, "h": 16, "material": "cardboard"}
+    ],
+    "targets": [
+      {"x": 1060, "up": 0, "type": "squeaky"},
+      {"x": 1180, "up": 0, "type": "squeaky"},
+      {"x": 1350, "up": 0, "type": "big-squeaky"},
+      {"x": 1350, "up": 110, "type": "squeaky"},
+      {"x": 1500, "up": 0, "type": "squeaky"}
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Pyramid Pals",
+    "hint": "A big box pyramid! Hit it low and watch it tumble.",
+    "shibas": ["kuro", "mochi", "goma"],
+    "blocks": [
+      {"x": 1000, "up": 0, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1050, "up": 0, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1100, "up": 0, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1150, "up": 0, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1200, "up": 0, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1025, "up": 50, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1075, "up": 50, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1125, "up": 50, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1175, "up": 50, "w": 50, "h": 50, "material": "wood"},
+      {"x": 1050, "up": 100, "w": 50, "h": 50, "material": "cardboard"},
+      {"x": 1100, "up": 100, "w": 50, "h": 50, "material": "cardboard"},
+      {"x": 1150, "up": 100, "w": 50, "h": 50, "material": "cardboard"},
+      {"x": 1075, "up": 150, "w": 50, "h": 50, "material": "cardboard"},
+      {"x": 1125, "up": 150, "w": 50, "h": 50, "material": "cardboard"},
+      {"x": 1100, "up": 200, "w": 50, "h": 50, "material": "cardboard"}
+    ],
+    "targets": [
+      {"x": 1100, "up": 250, "type": "big-squeaky"},
+      {"x": 940, "up": 0, "type": "squeaky"},
+      {"x": 1260, "up": 0, "type": "squeaky"}
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Stepping Stones",
+    "hint": "Three rock steps, three little huts. Aim higher each time!",
+    "shibas": ["mochi", "goma", "kuro", "mochi"],
+    "blocks": [
+      {"x": 1000, "up": 0, "w": 140, "h": 60, "material": "stone", "static": true},
+      {"x": 950, "up": 60, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1050, "up": 60, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1000, "up": 130, "w": 120, "h": 18, "material": "wood"},
+      {"x": 1170, "up": 0, "w": 140, "h": 140, "material": "stone", "static": true},
+      {"x": 1120, "up": 140, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 1220, "up": 140, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 1170, "up": 210, "w": 120, "h": 18, "material": "cardboard"},
+      {"x": 1340, "up": 0, "w": 140, "h": 220, "material": "stone", "static": true},
+      {"x": 1290, "up": 220, "w": 20, "h": 80, "material": "wood"},
+      {"x": 1390, "up": 220, "w": 20, "h": 80, "material": "wood"},
+      {"x": 1340, "up": 300, "w": 120, "h": 18, "material": "wood"}
+    ],
+    "targets": [
+      {"x": 1000, "up": 60, "type": "squeaky"},
+      {"x": 1170, "up": 140, "type": "bun-squeaky"},
+      {"x": 1170, "up": 228, "type": "squeaky"},
+      {"x": 1340, "up": 220, "type": "big-squeaky"}
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Squeaky Village",
+    "hint": "A whole Squeaky village! One house is up on the hill.",
+    "shibas": ["kuro", "goma", "daifuku", "mochi", "mochi"],
+    "blocks": [
+      {"x": 920, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 1000, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 960, "up": 70, "w": 104, "h": 16, "material": "cardboard"},
+      {"x": 1180, "up": 0, "w": 200, "h": 110, "material": "stone", "static": true},
+      {"x": 1130, "up": 110, "w": 22, "h": 80, "material": "wood"},
+      {"x": 1230, "up": 110, "w": 22, "h": 80, "material": "wood"},
+      {"x": 1180, "up": 190, "w": 124, "h": 18, "material": "wood"},
+      {"x": 1150, "up": 208, "w": 18, "h": 60, "material": "cardboard"},
+      {"x": 1210, "up": 208, "w": 18, "h": 60, "material": "cardboard"},
+      {"x": 1180, "up": 268, "w": 84, "h": 16, "material": "cardboard"},
+      {"x": 1330, "up": 0, "shape": "round", "r": 28, "material": "jelly"},
+      {"x": 1400, "up": 0, "w": 22, "h": 70, "material": "brick"},
+      {"x": 1480, "up": 0, "w": 22, "h": 70, "material": "brick"},
+      {"x": 1440, "up": 70, "w": 106, "h": 18, "material": "brick"}
+    ],
+    "targets": [
+      {"x": 960, "up": 0, "type": "squeaky"},
+      {"x": 960, "up": 86, "type": "squeaky"},
+      {"x": 1180, "up": 110, "type": "big-squeaky"},
+      {"x": 1180, "up": 284, "type": "squeaky"},
+      {"x": 1440, "up": 0, "type": "bun-squeaky"},
+      {"x": 1440, "up": 88, "type": "squeaky"}
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Cardboard Town",
+    "hint": "Three little huts in a row. Can you pop them all?",
+    "shibas": ["mochi", "mochi", "goma", "mochi"],
+    "blocks": [
+      {"x": 910, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 990, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 950, "up": 70, "w": 104, "h": 16, "material": "cardboard"},
+      {"x": 1110, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 1190, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 1150, "up": 70, "w": 104, "h": 16, "material": "cardboard"},
+      {"x": 1310, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 1390, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
+      {"x": 1350, "up": 70, "w": 104, "h": 16, "material": "cardboard"}
+    ],
+    "targets": [
+      {"x": 950, "up": 0, "type": "squeaky"},
+      {"x": 1150, "up": 0, "type": "squeaky"},
+      {"x": 1350, "up": 0, "type": "squeaky"}
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Rock Shelf Picnic",
+    "hint": "The Squeakies are having a picnic up on the rock!",
+    "shibas": ["kuro", "goma", "mochi", "mochi"],
+    "blocks": [
+      {"x": 960, "up": 0, "w": 22, "h": 70, "material": "brick"},
+      {"x": 1040, "up": 0, "w": 22, "h": 70, "material": "brick"},
+      {"x": 1000, "up": 70, "w": 106, "h": 18, "material": "brick"},
+      {"x": 1300, "up": 0, "w": 240, "h": 160, "material": "stone", "static": true},
+      {"x": 1250, "up": 160, "w": 16, "h": 50, "material": "cardboard"},
+      {"x": 1350, "up": 160, "w": 16, "h": 50, "material": "cardboard"},
+      {"x": 1300, "up": 210, "w": 130, "h": 14, "material": "cardboard"}
+    ],
+    "targets": [
+      {"x": 1000, "up": 0, "type": "squeaky"},
+      {"x": 1300, "up": 160, "type": "squeaky"},
+      {"x": 1300, "up": 224, "type": "squeaky"},
+      {"x": 1395, "up": 160, "type": "bun-squeaky"}
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Jelly Moat",
+    "hint": "Bouncy jelly guards the fort. Fly over it!",
+    "shibas": ["mochi", "daifuku", "goma", "mochi"],
+    "blocks": [
+      {"x": 980, "up": 0, "shape": "round", "r": 28, "material": "jelly"},
+      {"x": 1040, "up": 0, "shape": "round", "r": 28, "material": "jelly"},
+      {"x": 1180, "up": 0, "w": 22, "h": 90, "material": "wood"},
+      {"x": 1320, "up": 0, "w": 22, "h": 90, "material": "wood"},
+      {"x": 1250, "up": 90, "w": 170, "h": 18, "material": "wood"},
+      {"x": 1210, "up": 108, "w": 18, "h": 60, "material": "cardboard"},
+      {"x": 1290, "up": 108, "w": 18, "h": 60, "material": "cardboard"},
+      {"x": 1250, "up": 168, "w": 100, "h": 16, "material": "cardboard"},
+      {"x": 1405, "up": 0, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1495, "up": 0, "w": 20, "h": 70, "material": "wood"},
+      {"x": 1450, "up": 70, "w": 112, "h": 16, "material": "wood"}
+    ],
+    "targets": [
+      {"x": 1250, "up": 0, "type": "big-squeaky"},
+      {"x": 1250, "up": 108, "type": "squeaky"},
+      {"x": 1450, "up": 0, "type": "squeaky"},
+      {"x": 1450, "up": 86, "type": "squeaky"}
+    ]
+  },
+  {
+    "id": 18,
     "name": "Brick Maze",
     "hint": "Bricks everywhere! Hit hard and low.",
     "shibas": ["kuro", "kuro", "goma"],
@@ -462,316 +730,6 @@
       {"x": 1200, "up": 162, "type": "squeaky"},
       {"x": 1200, "up": 252, "type": "squeaky"},
       {"x": 1535, "up": 0, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Cliff Fort",
-    "hint": "The fort is way up on the cliff. Aim high!",
-    "shibas": ["daifuku", "kuro", "mochi"],
-    "blocks": [
-      {"x": 1330, "up": 0, "w": 320, "h": 240, "material": "stone", "static": true},
-      {"x": 1080, "up": 0, "w": 30, "h": 130, "material": "jelly"},
-      {"x": 1235, "up": 240, "w": 24, "h": 90, "material": "brick"},
-      {"x": 1345, "up": 240, "w": 24, "h": 90, "material": "brick"},
-      {"x": 1290, "up": 330, "w": 140, "h": 20, "material": "brick"},
-      {"x": 1255, "up": 350, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1325, "up": 350, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1290, "up": 420, "w": 96, "h": 18, "material": "wood"},
-      {"x": 1440, "up": 240, "w": 24, "h": 60, "material": "wood"},
-      {"x": 1440, "up": 300, "w": 60, "h": 16, "material": "wood"},
-      {"x": 960, "up": 0, "w": 20, "h": 60, "material": "cardboard"},
-      {"x": 1040, "up": 0, "w": 20, "h": 60, "material": "cardboard"},
-      {"x": 1000, "up": 60, "w": 106, "h": 16, "material": "cardboard"},
-      {"x": 1505, "up": 0, "w": 20, "h": 60, "material": "brick"},
-      {"x": 1585, "up": 0, "w": 20, "h": 60, "material": "brick"},
-      {"x": 1545, "up": 60, "w": 104, "h": 18, "material": "brick"}
-    ],
-    "targets": [
-      {"x": 1290, "up": 240, "type": "big-squeaky"},
-      {"x": 1290, "up": 350, "type": "squeaky"},
-      {"x": 1290, "up": 438, "type": "bun-squeaky"},
-      {"x": 1440, "up": 316, "type": "squeaky"},
-      {"x": 1000, "up": 0, "type": "squeaky"},
-      {"x": 1545, "up": 0, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Squeaky King",
-    "hint": "The biggest castle of all. Every pup counts!",
-    "shibas": ["kuro", "goma", "daifuku"],
-    "blocks": [
-      {"x": 1250, "up": 0, "w": 380, "h": 120, "material": "stone", "static": true},
-      {"x": 1100, "up": 120, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1100, "up": 175, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1100, "up": 230, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1100, "up": 285, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1400, "up": 120, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1400, "up": 175, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1400, "up": 230, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1400, "up": 285, "w": 55, "h": 55, "material": "brick"},
-      {"x": 1175, "up": 120, "w": 24, "h": 95, "material": "wood"},
-      {"x": 1325, "up": 120, "w": 24, "h": 95, "material": "wood"},
-      {"x": 1250, "up": 215, "w": 180, "h": 20, "material": "wood"},
-      {"x": 1205, "up": 235, "w": 22, "h": 70, "material": "brick"},
-      {"x": 1295, "up": 235, "w": 22, "h": 70, "material": "brick"},
-      {"x": 1250, "up": 305, "w": 118, "h": 22, "material": "brick"},
-      {"x": 1214, "up": 327, "w": 18, "h": 55, "material": "cardboard"},
-      {"x": 1286, "up": 327, "w": 18, "h": 55, "material": "cardboard"},
-      {"x": 1250, "up": 382, "w": 96, "h": 16, "material": "cardboard"},
-      {"x": 960, "up": 0, "w": 30, "h": 110, "material": "jelly"},
-      {"x": 1480, "up": 0, "w": 22, "h": 65, "material": "brick"},
-      {"x": 1560, "up": 0, "w": 22, "h": 65, "material": "brick"},
-      {"x": 1520, "up": 65, "w": 108, "h": 18, "material": "brick"}
-    ],
-    "targets": [
-      {"x": 1100, "up": 340, "type": "squeaky"},
-      {"x": 1400, "up": 340, "type": "squeaky"},
-      {"x": 1250, "up": 120, "type": "big-squeaky"},
-      {"x": 1250, "up": 235, "type": "bun-squeaky"},
-      {"x": 1250, "up": 327, "type": "squeaky"},
-      {"x": 1250, "up": 398, "type": "big-squeaky"},
-      {"x": 1520, "up": 0, "type": "squeaky"},
-      {"x": 880, "up": 0, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Double Decker",
-    "hint": "A two-floor Squeaky house. Bring the whole thing down!",
-    "shibas": ["kuro", "goma", "daifuku", "mochi"],
-    "blocks": [
-      {"x": 1000, "up": 0, "w": 22, "h": 90, "material": "brick"},
-      {"x": 1120, "up": 0, "w": 22, "h": 90, "material": "brick"},
-      {"x": 1240, "up": 0, "w": 22, "h": 90, "material": "brick"},
-      {"x": 1360, "up": 0, "w": 22, "h": 90, "material": "brick"},
-      {"x": 1060, "up": 90, "w": 120, "h": 20, "material": "wood"},
-      {"x": 1180, "up": 90, "w": 120, "h": 20, "material": "wood"},
-      {"x": 1300, "up": 90, "w": 120, "h": 20, "material": "wood"},
-      {"x": 1060, "up": 110, "w": 20, "h": 80, "material": "cardboard"},
-      {"x": 1180, "up": 110, "w": 20, "h": 80, "material": "cardboard"},
-      {"x": 1300, "up": 110, "w": 20, "h": 80, "material": "cardboard"},
-      {"x": 1120, "up": 190, "w": 120, "h": 18, "material": "cardboard"},
-      {"x": 1240, "up": 190, "w": 120, "h": 18, "material": "cardboard"}
-    ],
-    "targets": [
-      {"x": 1060, "up": 0, "type": "squeaky"},
-      {"x": 1180, "up": 0, "type": "big-squeaky"},
-      {"x": 1300, "up": 0, "type": "bun-squeaky"},
-      {"x": 1120, "up": 110, "type": "squeaky"},
-      {"x": 1240, "up": 110, "type": "squeaky"},
-      {"x": 1180, "up": 208, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Bouncy Ball Pit",
-    "hint": "Squeakies are hiding in the jelly balls. Bounce in!",
-    "shibas": ["mochi", "goma", "daifuku"],
-    "blocks": [
-      {"x": 1000, "up": 0, "shape": "round", "r": 30, "material": "jelly"},
-      {"x": 1120, "up": 0, "shape": "round", "r": 30, "material": "jelly"},
-      {"x": 1240, "up": 0, "shape": "round", "r": 30, "material": "jelly"},
-      {"x": 1300, "up": 0, "w": 22, "h": 90, "material": "wood"},
-      {"x": 1400, "up": 0, "w": 22, "h": 90, "material": "wood"},
-      {"x": 1350, "up": 90, "w": 130, "h": 20, "material": "wood"},
-      {"x": 1460, "up": 0, "w": 20, "h": 60, "material": "cardboard"},
-      {"x": 1540, "up": 0, "w": 20, "h": 60, "material": "cardboard"},
-      {"x": 1500, "up": 60, "w": 104, "h": 16, "material": "cardboard"}
-    ],
-    "targets": [
-      {"x": 1060, "up": 0, "type": "squeaky"},
-      {"x": 1180, "up": 0, "type": "squeaky"},
-      {"x": 1350, "up": 0, "type": "big-squeaky"},
-      {"x": 1350, "up": 110, "type": "squeaky"},
-      {"x": 1500, "up": 0, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Pyramid Pals",
-    "hint": "A big box pyramid! Hit it low and watch it tumble.",
-    "shibas": ["kuro", "mochi", "goma"],
-    "blocks": [
-      {"x": 1000, "up": 0, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1050, "up": 0, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1100, "up": 0, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1150, "up": 0, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1200, "up": 0, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1025, "up": 50, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1075, "up": 50, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1125, "up": 50, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1175, "up": 50, "w": 50, "h": 50, "material": "wood"},
-      {"x": 1050, "up": 100, "w": 50, "h": 50, "material": "cardboard"},
-      {"x": 1100, "up": 100, "w": 50, "h": 50, "material": "cardboard"},
-      {"x": 1150, "up": 100, "w": 50, "h": 50, "material": "cardboard"},
-      {"x": 1075, "up": 150, "w": 50, "h": 50, "material": "cardboard"},
-      {"x": 1125, "up": 150, "w": 50, "h": 50, "material": "cardboard"},
-      {"x": 1100, "up": 200, "w": 50, "h": 50, "material": "cardboard"}
-    ],
-    "targets": [
-      {"x": 1100, "up": 250, "type": "big-squeaky"},
-      {"x": 940, "up": 0, "type": "squeaky"},
-      {"x": 1260, "up": 0, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Stepping Stones",
-    "hint": "Three rock steps, three little huts. Aim higher each time!",
-    "shibas": ["mochi", "goma", "kuro", "mochi"],
-    "blocks": [
-      {"x": 1000, "up": 0, "w": 140, "h": 60, "material": "stone", "static": true},
-      {"x": 950, "up": 60, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1050, "up": 60, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1000, "up": 130, "w": 120, "h": 18, "material": "wood"},
-      {"x": 1170, "up": 0, "w": 140, "h": 140, "material": "stone", "static": true},
-      {"x": 1120, "up": 140, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 1220, "up": 140, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 1170, "up": 210, "w": 120, "h": 18, "material": "cardboard"},
-      {"x": 1340, "up": 0, "w": 140, "h": 220, "material": "stone", "static": true},
-      {"x": 1290, "up": 220, "w": 20, "h": 80, "material": "wood"},
-      {"x": 1390, "up": 220, "w": 20, "h": 80, "material": "wood"},
-      {"x": 1340, "up": 300, "w": 120, "h": 18, "material": "wood"}
-    ],
-    "targets": [
-      {"x": 1000, "up": 60, "type": "squeaky"},
-      {"x": 1170, "up": 140, "type": "bun-squeaky"},
-      {"x": 1170, "up": 228, "type": "squeaky"},
-      {"x": 1340, "up": 220, "type": "big-squeaky"}
-    ]
-  },
-  {
-    "name": "Squeaky Village",
-    "hint": "A whole Squeaky village! One house is up on the hill.",
-    "shibas": ["kuro", "goma", "daifuku", "mochi", "mochi"],
-    "blocks": [
-      {"x": 920, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 1000, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 960, "up": 70, "w": 104, "h": 16, "material": "cardboard"},
-      {"x": 1180, "up": 0, "w": 200, "h": 110, "material": "stone", "static": true},
-      {"x": 1130, "up": 110, "w": 22, "h": 80, "material": "wood"},
-      {"x": 1230, "up": 110, "w": 22, "h": 80, "material": "wood"},
-      {"x": 1180, "up": 190, "w": 124, "h": 18, "material": "wood"},
-      {"x": 1150, "up": 208, "w": 18, "h": 60, "material": "cardboard"},
-      {"x": 1210, "up": 208, "w": 18, "h": 60, "material": "cardboard"},
-      {"x": 1180, "up": 268, "w": 84, "h": 16, "material": "cardboard"},
-      {"x": 1330, "up": 0, "shape": "round", "r": 28, "material": "jelly"},
-      {"x": 1400, "up": 0, "w": 22, "h": 70, "material": "brick"},
-      {"x": 1480, "up": 0, "w": 22, "h": 70, "material": "brick"},
-      {"x": 1440, "up": 70, "w": 106, "h": 18, "material": "brick"}
-    ],
-    "targets": [
-      {"x": 960, "up": 0, "type": "squeaky"},
-      {"x": 960, "up": 86, "type": "squeaky"},
-      {"x": 1180, "up": 110, "type": "big-squeaky"},
-      {"x": 1180, "up": 284, "type": "squeaky"},
-      {"x": 1440, "up": 0, "type": "bun-squeaky"},
-      {"x": 1440, "up": 88, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Cardboard Town",
-    "hint": "Three little huts in a row. Can you pop them all?",
-    "shibas": ["mochi", "mochi", "goma", "mochi"],
-    "blocks": [
-      {"x": 910, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 990, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 950, "up": 70, "w": 104, "h": 16, "material": "cardboard"},
-      {"x": 1110, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 1190, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 1150, "up": 70, "w": 104, "h": 16, "material": "cardboard"},
-      {"x": 1310, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 1390, "up": 0, "w": 20, "h": 70, "material": "cardboard"},
-      {"x": 1350, "up": 70, "w": 104, "h": 16, "material": "cardboard"}
-    ],
-    "targets": [
-      {"x": 950, "up": 0, "type": "squeaky"},
-      {"x": 1150, "up": 0, "type": "squeaky"},
-      {"x": 1350, "up": 0, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Wobbly Ladder",
-    "hint": "A tall wooden tower. Hit the top and watch it wobble!",
-    "shibas": ["mochi", "daifuku", "mochi", "kuro"],
-    "blocks": [
-      {"x": 1110, "up": 0, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1190, "up": 0, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1150, "up": 70, "w": 110, "h": 16, "material": "wood"},
-      {"x": 1110, "up": 86, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1190, "up": 86, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1150, "up": 156, "w": 110, "h": 16, "material": "wood"},
-      {"x": 1110, "up": 172, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1190, "up": 172, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1150, "up": 242, "w": 110, "h": 16, "material": "wood"}
-    ],
-    "targets": [
-      {"x": 1150, "up": 0, "type": "squeaky"},
-      {"x": 1150, "up": 86, "type": "squeaky"},
-      {"x": 1150, "up": 172, "type": "squeaky"},
-      {"x": 1150, "up": 258, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Rock Shelf Picnic",
-    "hint": "The Squeakies are having a picnic up on the rock!",
-    "shibas": ["kuro", "goma", "mochi", "mochi"],
-    "blocks": [
-      {"x": 960, "up": 0, "w": 22, "h": 70, "material": "brick"},
-      {"x": 1040, "up": 0, "w": 22, "h": 70, "material": "brick"},
-      {"x": 1000, "up": 70, "w": 106, "h": 18, "material": "brick"},
-      {"x": 1300, "up": 0, "w": 240, "h": 160, "material": "stone", "static": true},
-      {"x": 1250, "up": 160, "w": 16, "h": 50, "material": "cardboard"},
-      {"x": 1350, "up": 160, "w": 16, "h": 50, "material": "cardboard"},
-      {"x": 1300, "up": 210, "w": 130, "h": 14, "material": "cardboard"}
-    ],
-    "targets": [
-      {"x": 1000, "up": 0, "type": "squeaky"},
-      {"x": 1300, "up": 160, "type": "squeaky"},
-      {"x": 1300, "up": 224, "type": "squeaky"},
-      {"x": 1395, "up": 160, "type": "bun-squeaky"}
-    ]
-  },
-  {
-    "name": "Jelly Moat",
-    "hint": "Bouncy jelly guards the fort. Fly over it!",
-    "shibas": ["mochi", "daifuku", "goma", "mochi"],
-    "blocks": [
-      {"x": 980, "up": 0, "shape": "round", "r": 28, "material": "jelly"},
-      {"x": 1040, "up": 0, "shape": "round", "r": 28, "material": "jelly"},
-      {"x": 1180, "up": 0, "w": 22, "h": 90, "material": "wood"},
-      {"x": 1320, "up": 0, "w": 22, "h": 90, "material": "wood"},
-      {"x": 1250, "up": 90, "w": 170, "h": 18, "material": "wood"},
-      {"x": 1210, "up": 108, "w": 18, "h": 60, "material": "cardboard"},
-      {"x": 1290, "up": 108, "w": 18, "h": 60, "material": "cardboard"},
-      {"x": 1250, "up": 168, "w": 100, "h": 16, "material": "cardboard"},
-      {"x": 1405, "up": 0, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1495, "up": 0, "w": 20, "h": 70, "material": "wood"},
-      {"x": 1450, "up": 70, "w": 112, "h": 16, "material": "wood"}
-    ],
-    "targets": [
-      {"x": 1250, "up": 0, "type": "big-squeaky"},
-      {"x": 1250, "up": 108, "type": "squeaky"},
-      {"x": 1450, "up": 0, "type": "squeaky"},
-      {"x": 1450, "up": 86, "type": "squeaky"}
-    ]
-  },
-  {
-    "name": "Big Brick Barn",
-    "hint": "A big brick barn with hay bales. Send Kuro to knock!",
-    "shibas": ["kuro", "kuro", "daifuku", "mochi"],
-    "blocks": [
-      {"x": 1100, "up": 0, "w": 24, "h": 110, "material": "brick"},
-      {"x": 1300, "up": 0, "w": 24, "h": 110, "material": "brick"},
-      {"x": 1200, "up": 110, "w": 230, "h": 20, "material": "brick"},
-      {"x": 1130, "up": 130, "w": 20, "h": 60, "material": "wood"},
-      {"x": 1270, "up": 130, "w": 20, "h": 60, "material": "wood"},
-      {"x": 1200, "up": 190, "w": 170, "h": 18, "material": "wood"},
-      {"x": 1420, "up": 0, "w": 60, "h": 60, "material": "cardboard"},
-      {"x": 1420, "up": 60, "w": 60, "h": 60, "material": "cardboard"}
-    ],
-    "targets": [
-      {"x": 1220, "up": 0, "type": "big-squeaky"},
-      {"x": 1140, "up": 0, "type": "squeaky"},
-      {"x": 1200, "up": 130, "type": "squeaky"},
-      {"x": 1200, "up": 208, "type": "squeaky"},
-      {"x": 1420, "up": 120, "type": "bun-squeaky"}
     ]
   }
 ]

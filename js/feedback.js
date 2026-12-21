@@ -21,16 +21,28 @@ export function createAttemptCounter() {
   };
 }
 
+// Longest time a row can carry (one day), so a game left open stays sane.
+export const MAX_SECONDS = 86400;
+
+// Seconds of play in this try: from the level starting (opened, restarted or
+// Again) to the win or loss, counted in game steps (60 a second), so time
+// with the app in the background or paused by the phone isn't counted.
+export function playSeconds(steps, stepMs = 1000 / 60) {
+  const s = Math.round(((Number.isFinite(steps) ? steps : 0) * stepMs) / 1000);
+  return Math.max(0, Math.min(MAX_SECONDS, s));
+}
+
 // The one row sent per tap. Field names match tools/feedback-sheet.gs.
-export function buildFeedbackRow({ version, levelIndex, thumb, attempts, pups, stars, now = new Date() }) {
+export function buildFeedbackRow({ version, levelId, thumb, attempts, pups, stars, seconds = 0, now = new Date() }) {
   return {
     date: now.toISOString(),
     version: String(version ?? ''),
-    level: levelIndex + 1,
+    level: levelId, // the level's id from levels.json, not its place in the list
     thumb: thumb === 'up' ? 'up' : 'down',
     attempts,
     pups,
     stars,
+    seconds: Math.max(0, Math.min(MAX_SECONDS, Math.round(Number(seconds) || 0))),
   };
 }
 
@@ -44,9 +56,9 @@ export function resultButtons(won) {
 
 // The row for a thumb tap on the result screen. A lost level is always a
 // thumbs down with 0 stars; attempts and pups are counted the same as a win.
-export function resultFeedbackRow({ won, version, levelIndex, thumb, attempts, pups, stars, now }) {
+export function resultFeedbackRow({ won, version, levelId, thumb, attempts, pups, stars, seconds, now }) {
   return buildFeedbackRow({
-    version, levelIndex, attempts, pups, now,
+    version, levelId, attempts, pups, seconds, now,
     thumb: won ? thumb : 'down',
     stars: won ? stars : 0,
   });
