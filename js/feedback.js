@@ -1,8 +1,12 @@
-// Level feedback: after a win the kid taps thumbs up or thumbs down; after a
-// loss the kid can tap Again or thumbs down. Each thumb tap sends one
-// row to Benton's Google Sheet (see tools/feedback-sheet.gs and README).
+// Level feedback: every try that ends in a win or a loss sends one row to
+// Benton's Google Sheet (see tools/feedback-sheet.gs and README), with the
+// thumb left blank. After a win the kid can tap thumbs up or down; after a loss
+// Again or thumbs down. A thumb tap sends the same row again with the thumb
+// filled in, and the Sheet puts the thumb on that try's row (it matches the
+// try by date, level and player tag), so each try is one row.
 // Online only: if there is no internet or the send fails, the row is dropped
-// and the game carries on. Nothing personal is sent, only the numbers below.
+// and the game carries on. Nothing personal is sent, only the numbers below
+// and the random player tag from player.js.
 
 // Counts tries on a level: opening it is try 1, every restart or "Again" adds
 // one, and moving to a different level starts over at 1.
@@ -33,17 +37,20 @@ export function playSeconds(steps, stepMs = 1000 / 60) {
 }
 
 // The one row sent per tap. Field names match tools/feedback-sheet.gs.
-export function buildFeedbackRow({ version, levelId, thumb, attempts, pups, stars, seconds = 0, now = new Date() }) {
-  return {
+// thumb: 'up', 'down', or '' (none yet: the row for a try that just ended).
+export function buildFeedbackRow({ version, levelId, thumb, attempts, pups, stars, seconds = 0, player, now = new Date() }) {
+  const row = {
     date: now.toISOString(),
     version: String(version ?? ''),
-    level: levelId, // the level's id from levels.json, not its place in the list
-    thumb: thumb === 'up' ? 'up' : 'down',
+    level: levelId, // the level's code from levels.json ("1a"), not its place in the list
+    thumb: thumb === 'up' ? 'up' : (thumb === '' || thumb == null ? '' : 'down'),
     attempts,
     pups,
     stars,
     seconds: Math.max(0, Math.min(MAX_SECONDS, Math.round(Number(seconds) || 0))),
   };
+  if (typeof player === 'string' && /^[a-z0-9]{6}$/.test(player)) row.player = player;
+  return row;
 }
 
 // What the result screen shows. A win offers Again, 👍 and 👎 (plus the small
@@ -54,12 +61,14 @@ export function resultButtons(won) {
     : { again: true, up: false, down: true, levels: false };
 }
 
-// The row for a thumb tap on the result screen. A lost level is always a
-// thumbs down with 0 stars; attempts and pups are counted the same as a win.
-export function resultFeedbackRow({ won, version, levelId, thumb, attempts, pups, stars, seconds, now }) {
+// The row for a try that ended (thumb '') or a thumb tap on the result screen.
+// A lost level has 0 stars, and its only thumb is down; attempts and pups are
+// counted the same as a win.
+export function resultFeedbackRow({ won, version, levelId, thumb, attempts, pups, stars, seconds, player, now }) {
+  const none = thumb === '' || thumb == null;
   return buildFeedbackRow({
-    version, levelId, attempts, pups, seconds, now,
-    thumb: won ? thumb : 'down',
+    version, levelId, attempts, pups, seconds, player, now,
+    thumb: none ? '' : (won ? thumb : 'down'),
     stars: won ? stars : 0,
   });
 }

@@ -22,6 +22,16 @@
     </div>
   </section>
 
+  <section id="map" class="screen" hidden>
+    <div id="map-stage"></div>
+    <div class="hud-top">
+      <button id="btn-map-back" class="round-btn" aria-label="Back">◀</button>
+      <span class="spacer"></span>
+      <button id="btn-map-list" class="round-btn" aria-label="Level list">☰</button>
+    </div>
+    <div id="map-bubble" class="bubble" hidden></div>
+  </section>
+
   <section id="levels" class="screen" hidden>
     <div class="panel wide">
       <h2>Pick a level</h2>
@@ -32,7 +42,7 @@
 
   <section id="play" class="screen hud" hidden>
     <div class="hud-top">
-      <button id="btn-home" class="round-btn" aria-label="Levels">☰</button>
+      <button id="btn-home" class="round-btn" aria-label="Map">🗺</button>
       <button id="btn-restart" class="round-btn" aria-label="Start over">↻</button>
       <button id="btn-sound" class="round-btn" aria-label="Sound on or off">🔊</button>
       <span id="level-name"></span>
@@ -41,6 +51,14 @@
     </div>
     <div id="hint" class="bubble"></div>
     <div id="tap-hint" class="bubble tap" hidden>Tap!</div>
+    <div id="meet" class="overlay" hidden>
+      <div class="panel">
+        <h2 id="meet-title"></h2>
+        <canvas id="meet-pup" class="pup-icon big"></canvas>
+        <p id="meet-text"></p>
+        <button id="btn-meet" class="big-btn">Let's go!</button>
+      </div>
+    </div>
     <div id="result" class="overlay" hidden>
       <div class="panel">
         <h2 id="result-title"></h2>
@@ -54,7 +72,7 @@
             <button id="btn-thumb-down" class="thumb-btn down" aria-label="I did not like this level">👎</button>
           </span>
         </div>
-        <button id="btn-result-levels" class="small-btn">Levels</button>
+        <button id="btn-result-levels" class="small-btn">Map</button>
       </div>
     </div>
   </section>

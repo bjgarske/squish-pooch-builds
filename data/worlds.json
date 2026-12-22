@@ -1,0 +1,41 @@
+{
+  "about": "The world map. Each world is one set of levels (set 1 = the levels coded 1a to 1z, and so on). Play opens the map: a pup in a little cart drives between the worlds, and inside a world it drives along the road from level to level. starsToOpen is how many stars in all (from every world) open that world; leave it out and the world opens when the last level of the world before it is beaten. A world with no levels yet shows 'Coming soon'. land, edge, road and deco are the colors on the map. groundBounce makes the grass in that world's levels bouncy: anything landing on it hard hops back up, keeping that share of its landing speed (0 or left out = no bounce, 0.6 = bouncy, 0.9 = very bouncy). pupBounce and pupPopHeight make pups bounce wildly on that grass (not like real life): each landing sends a pup back up at pupBounce times its landing speed (1.2 = faster than it came in), and at least pupPopHeight pixels high (the screen is 900 tall, so 225 is a quarter). Pups bounce about until their time runs out or they rocket off the top. jello puts big wobbly lime jello mounds on the grass wherever nothing stands on it (width and height of each mound in pixels, gap = space kept clear around blocks and squeakies, color and edge its colors); things bounce off them at all sorts of angles. The ground part changes how that world's levels look while you play: sky, far hills and the ground line. hillScale makes the far hills taller (2) or flatter (0.5). Leave a color out to use the one in game.json.",
+  "sea": "#4fc3f7",
+  "seaLight": "#8fe0ff",
+  "cartSpeed": 5,
+  "worlds": [
+    {
+      "set": 1,
+      "name": "Grasslands",
+      "land": "#8ee07a",
+      "edge": "#5fae4c",
+      "road": "#ffe9b8",
+      "deco": "trees",
+      "ground": {}
+    },
+    {
+      "set": 2,
+      "name": "Bouncy Hills",
+      "starsToOpen": 50,
+      "groundBounce": 0.9,
+      "pupBounce": 1.2,
+      "pupPopHeight": 225,
+      "jello": { "width": 240, "height": 70, "gap": 20, "color": "#a6e22e", "edge": "#6aa51a" },
+      "land": "#c5e86c",
+      "edge": "#8fb33c",
+      "road": "#ffd9a0",
+      "deco": "hills",
+      "ground": { "skyTop": "#ffc6a8", "skyBottom": "#fff1dc", "hills": "#9fe06a", "ground": "#a6e22e", "dirt": "#a8744a", "hillScale": 1.8 }
+    },
+    {
+      "set": 3,
+      "name": "Slippy Ice",
+      "starsToOpen": 100,
+      "land": "#e6f7ff",
+      "edge": "#9fd0ee",
+      "road": "#ffffff",
+      "deco": "ice",
+      "ground": { "skyTop": "#bfe3ff", "skyBottom": "#f4fbff", "hills": "#dff3ff", "ground": "#bfe8ff", "dirt": "#8fb8d8", "hillScale": 1.3 }
+    }
+  ]
+}

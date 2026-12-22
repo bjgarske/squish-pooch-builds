@@ -1,0 +1,7 @@
+{
+  "about": "Levels come in sets of up to 26. A level's code tells its set: 1a to 1z are set 1, 2a to 2z set 2, and so on. Each new set brings in one new thing to play with (its mechanic). In levels.json, keep each set's levels together and the sets in order. name shows above the set in the level list (leave it \"\" to show just \"Set 2\"). mechanic says what the set brings in; \"\" means not chosen yet.",
+  "sets": [
+    { "set": 1, "name": "", "mechanic": "The first pups (Mochi, Kuro, Goma who splits in three, Daifuku who puffs up) and the five blocks: cardboard, wood, brick, jelly and stone" },
+    { "set": 2, "name": "", "mechanic": "Three new things: popper crates (burst when broken and knock over what's near), bounce pads (send anything that lands hard back up) and balloons (float in place holding a squeaky or a plank; pop one and it all drops). Plan: 2a brings in popper crates, 2b the bouncy ground, 2c balloons (no bounce pads in levels: Benton asked for the ground to be that bouncy instead); 2d-2m put one of them in the spotlight at a time, each also using the others (2d-2f popper crates, 2g-2i the bouncy ground, 2j-2m balloons); 2n-2z mix them in new combinations, each harder than the last. Bouncy Hills also has a bouncy ground, and Daifuku joins here." }
+  ]
+}

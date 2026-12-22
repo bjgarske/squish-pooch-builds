@@ -8,5 +8,8 @@
   "ability": { "synth": "sparkle" },
   "yip":     { "synth": "yip" },
   "win":     { "synth": "fanfare" },
-  "lose":    { "synth": "wah" }
+  "lose":    { "synth": "wah" },
+  "boom":    { "synth": "boom" },
+  "bounce":  { "synth": "boing" },
+  "balloon": { "synth": "pop" }
 }

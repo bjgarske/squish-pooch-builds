@@ -2,6 +2,7 @@
 // files to manage. Colors come from the data files.
 
 import { WORLD_W, WORLD_H, GROUND_Y, LAUNCHER } from './game.js';
+import { groundLook } from './worldmap.js';
 
 // Small repeatable random numbers for effects.
 function rand(seed) {
@@ -29,6 +30,8 @@ const VIEW = { x: 0, y: 260, w: 1600, h: 640 };
 export function createRenderer(canvas, data) {
   let ctx = canvas.getContext('2d');
   const g = data.game;
+  // The level's world can change its sky, far hills and ground (worlds.json).
+  let look = groundLook(data, '1a');
   const view = { scale: 1, ox: 0, oy: 0 };
   let time = 0;
 
@@ -57,8 +60,8 @@ export function createRenderer(canvas, data) {
     const W = canvas.width;
     const H = canvas.height;
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, g.skyTop);
-    sky.addColorStop(1, g.skyBottom);
+    sky.addColorStop(0, look.skyTop);
+    sky.addColorStop(1, look.skyBottom);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
@@ -91,19 +94,19 @@ export function createRenderer(canvas, data) {
     }
 
     // far hills
-    ctx.fillStyle = g.hills;
+    ctx.fillStyle = look.hills;
     ctx.globalAlpha = 0.55;
     for (const [hx, hw, hh] of [[100, 500, 220], [650, 600, 160], [1250, 700, 250], [1900, 500, 180], [-500, 600, 200]]) {
       ctx.beginPath();
-      ctx.ellipse(hx, GROUND_Y + 10, hw / 2, hh, 0, Math.PI, 0);
+      ctx.ellipse(hx, GROUND_Y + 10, hw / 2, hh * (look.hillScale ?? 1), 0, Math.PI, 0);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
     // ground
-    ctx.fillStyle = g.dirt;
+    ctx.fillStyle = look.dirt;
     ctx.fillRect(left, GROUND_Y + 18, right - left, WORLD_H - GROUND_Y + 400);
-    ctx.fillStyle = g.ground;
+    ctx.fillStyle = look.ground;
     ctx.fillRect(left, GROUND_Y, right - left, 22);
     ctx.fillStyle = 'rgba(0,0,0,0.08)';
     for (let x = Math.floor(left / 60) * 60; x < right; x += 60) {
@@ -349,6 +352,31 @@ export function createRenderer(canvas, data) {
     ctx.save();
     ctx.translate(b.position.x, b.position.y);
     ctx.rotate(b.angle);
+    if (m.pattern === 'balloon') {
+      // A balloon: shiny round body with a little knot at the bottom.
+      const r = b.meta.shape === 'round' ? b.meta.r : Math.min(b.meta.w, b.meta.h) / 2;
+      ctx.rotate(-b.angle); // balloons stay upright
+      ctx.fillStyle = m.color;
+      ctx.strokeStyle = m.edge;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.08, r * 0.92, r, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.16, r * 0.98);
+      ctx.lineTo(r * 0.16, r * 0.98);
+      ctx.lineTo(0, r * 0.84);
+      ctx.closePath();
+      ctx.fillStyle = m.edge;
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.18, r * 0.3, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
     if (b.meta.shape === 'round') {
       const r = b.meta.r;
       ctx.fillStyle = m.color;
@@ -406,6 +434,34 @@ export function createRenderer(canvas, data) {
         roundRect(ctx, -w / 2 + 5, -h / 2 + 4, Math.max(4, w * 0.35), Math.max(3, h * 0.18), 3);
         ctx.fill();
         break;
+      case 'popper': {
+        // confetti dots and a big star: it bursts when broken
+        ctx.globalAlpha = 0.9;
+        const cols = ['#ff6b9a', '#7bdff2', '#c3f584', '#fff59d'];
+        let i = 0;
+        for (let xx = -w / 2 + 9; xx < w / 2; xx += 16) for (let yy = -h / 2 + 9; yy < h / 2; yy += 16) {
+          ctx.fillStyle = cols[i++ % cols.length];
+          ctx.beginPath(); ctx.arc(xx, yy, 3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#fff8ee';
+        drawStar(0, 0, Math.min(w, h) * 0.32);
+        break;
+      }
+      case 'spring': {
+        // a zigzag spring across the pad
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const n = Math.max(3, Math.round((long ? w : h) / 14));
+        for (let j = 0; j <= n; j++) {
+          const t = -0.5 + j / n;
+          const off = (j % 2 ? 1 : -1) * 0.25;
+          if (long) ctx.lineTo(t * w, off * h); else ctx.lineTo(off * w, t * h);
+        }
+        ctx.stroke();
+        break;
+      }
       case 'dots':
         for (let xx = -w / 2 + 20; xx < w / 2; xx += 40) for (let yy = -h / 2 + 20; yy < h / 2; yy += 36) {
           ctx.beginPath(); ctx.arc(xx + ((yy / 36) % 2) * 10, yy, 5, 0, Math.PI * 2); ctx.fill();
@@ -462,6 +518,23 @@ export function createRenderer(canvas, data) {
           ctx.arc(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 8 + rnd() * 10 * (1 - k), 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (e.kind === 'boom') {
+        // a popper crate bursting: a ring and a shower of confetti
+        ctx.strokeStyle = '#fff59d';
+        ctx.lineWidth = 8 * (1 - k) + 1;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, Math.min(e.r, 20 + e.t * 9), 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 26; i++) {
+          const a = rnd() * Math.PI * 2;
+          const sp = 3 + rnd() * 7;
+          ctx.fillStyle = ['#ff6b9a', '#ffd23f', '#7bdff2', '#c3f584', '#ffb347'][i % 5];
+          ctx.save();
+          ctx.translate(e.x + Math.cos(a) * sp * e.t, e.y + Math.sin(a) * sp * e.t + 0.08 * e.t * e.t);
+          ctx.rotate(e.t * 0.25 + i);
+          ctx.fillRect(-5, -3, 10, 6);
+          ctx.restore();
+        }
       } else if (e.kind === 'sparkle') {
         ctx.fillStyle = '#fff59d';
         for (let i = 0; i < 8; i++) {
@@ -497,8 +570,47 @@ export function createRenderer(canvas, data) {
   }
 
   // ------------------------------------------------------------------ frame
+  // Bouncy Hills' jello mounds: lime humps that squish and wobble when
+  // something lands on them (the physics shape stays put; only the look jiggles).
+  function drawJello(game) {
+    const jello = (data.worlds?.worlds ?? []).find((w) => w.set === parseInt(game.level?.id, 10))?.jello ?? {};
+    for (const m of game.mounds ?? []) {
+      const { x, w, h, wobble, seed } = m.meta;
+      const t = game.steps ?? time;
+      const wob = wobble * Math.sin(t * 0.5 + seed);
+      const hh = h * (1 - 0.35 * wob) + Math.sin(time * 0.05 + seed) * 1.5;
+      const ww = w * (1 + 0.1 * wob);
+      ctx.beginPath();
+      ctx.moveTo(x - ww / 2, GROUND_Y + 6);
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        const ripple = 1 + wobble * 0.12 * Math.sin(u * 10 + t * 0.8);
+        ctx.lineTo(x - ww / 2 + ww * u, GROUND_Y - hh * Math.pow(Math.sin(Math.PI * u), 0.75) * ripple);
+      }
+      ctx.lineTo(x + ww / 2, GROUND_Y + 6);
+      ctx.closePath();
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = jello.color ?? '#a6e22e';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = jello.edge ?? '#6aa51a';
+      ctx.stroke();
+      // shine
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(x - ww * 0.18, GROUND_Y - hh * 0.62, ww * 0.12, hh * 0.13, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.arc(x + ww * 0.12, GROUND_Y - hh * 0.4, Math.max(3, hh * 0.07), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   function draw(game, extras = {}) {
     time += 1;
+    if (game.level?.id && look.id !== game.level.id) look = { ...groundLook(data, game.level.id), id: game.level.id };
     drawBackground();
     ctx.save();
     ctx.setTransform(view.scale, 0, 0, view.scale, view.ox, view.oy);
@@ -507,6 +619,16 @@ export function createRenderer(canvas, data) {
     if (game.current) drawBand(game, true);
     else drawRestBand();
 
+    // balloon strings, behind everything they hold
+    ctx.strokeStyle = '#6b5b4b';
+    ctx.lineWidth = 2;
+    for (const l of game.tieLines?.() ?? []) {
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.quadraticCurveTo((l.x1 + l.x2) / 2 + 6, (l.y1 + l.y2) / 2, l.x2, l.y2);
+      ctx.stroke();
+    }
+    drawJello(game);
     for (const b of game.bodies) if (b.meta.kind === 'block') drawBlock(b);
     for (const b of game.bodies) if (b.meta.kind === 'target') drawTarget(b);
     for (const b of game.bodies) {

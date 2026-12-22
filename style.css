@@ -84,3 +84,77 @@ button { font-family: inherit; cursor: pointer; border: none; }
   #result .pup-icon { width: 70px; height: 70px; }
   #result-stars { font-size: 40px; }
 }
+
+/* Level list: set headings and locked levels */
+.set-heading { grid-column: 1 / -1; margin: 6px 0 0; font-size: 22px; color: #a0522d; text-align: left; }
+.level-btn.locked { background: #e9dccb; box-shadow: 0 6px 0 #c9b79f; color: #9a8a7a; cursor: default; }
+.level-btn.locked:active { transform: none; box-shadow: 0 6px 0 #c9b79f; }
+
+/* ------------------------------------------------------------ world map
+   An island map drawn as SVG (web/js/worldmap.js). Things pop up, bob and
+   drift so it feels like a toy. */
+#map { background: #4fc3f7; padding: 0; display: block; }
+#map-stage { position: absolute; inset: 0; transform-origin: 50% 50%; }
+#map-stage.zoom-out { animation: map-zoom 0.4s ease-in forwards; }
+@keyframes map-zoom { to { transform: scale(2.4); opacity: 0; } }
+#map-stage.zoom-in { animation: map-zoom-in 0.35s ease-out; }
+@keyframes map-zoom-in { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.map-svg { width: 100%; height: 100%; display: block; touch-action: manipulation; }
+#map .hud-top { z-index: 2; }
+#map-bubble { top: auto; bottom: 8%; }
+
+.map-svg .wave { animation: wave-bob 3s ease-in-out infinite alternate; }
+@keyframes wave-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+.map-svg .cloud { animation: cloud-drift 42s linear infinite; }
+@keyframes cloud-drift { from { transform: translateX(-260px); } to { transform: translateX(1100px); } }
+
+.map-svg .stop-pop, .map-svg .isle-pop { transform-box: fill-box; transform-origin: 50% 80%;
+  animation: pop-in 0.45s cubic-bezier(.3,1.6,.5,1) both; }
+.map-svg .isle-pop { transform-box: view-box; }
+@keyframes pop-in { from { transform: scale(0); } to { transform: scale(1); } }
+.map-svg .stop.fresh .stop-pop { animation: flip-up 0.9s cubic-bezier(.3,1.5,.5,1) 0.6s both; }
+@keyframes flip-up { 0% { transform: scale(1, 0); } 60% { transform: scale(1.25, 1.2); } 100% { transform: scale(1); } }
+.map-svg .stop.open, .map-svg .world-isle { cursor: pointer; }
+.map-svg .stop.next .stop-pop { animation: pop-in 0.45s cubic-bezier(.3,1.6,.5,1) both, next-bounce 1.2s ease-in-out 0.6s infinite; }
+.map-svg .stop.fresh.next .stop-pop { animation: flip-up 0.9s cubic-bezier(.3,1.5,.5,1) 0.6s both, next-bounce 1.2s ease-in-out 1.6s infinite; }
+@keyframes next-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.map-svg .flag-cloth { transform-box: fill-box; transform-origin: 0 50%; animation: flag-wave 0.8s ease-in-out infinite alternate; }
+@keyframes flag-wave { from { transform: skewY(-8deg) scaleX(0.9); } to { transform: skewY(8deg) scaleX(1.05); } }
+.map-svg .stop .stop-pop.wiggle, .map-svg .world-isle .isle-pop.wiggle { animation: wiggle 0.4s ease-in-out; }
+@keyframes wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+
+.map-svg .cart-bob { animation: cart-bob 0.9s ease-in-out infinite alternate; }
+.map-svg .driving .cart-bob { animation-duration: 0.18s; }
+@keyframes cart-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.map-svg .cart-flag { transform-box: fill-box; transform-origin: 0 50%; animation: flag-wave 0.5s ease-in-out infinite alternate; }
+
+#map-stage.shrink-out { animation: map-shrink 0.38s ease-in forwards; }
+@keyframes map-shrink { to { transform: scale(0.45); opacity: 0; } }
+
+/* The cart puffs while it drives. */
+.map-svg .puff { opacity: 0; }
+.map-svg .driving .puff { animation: puff 0.5s ease-out infinite; }
+.map-svg .driving .puff.p2 { animation-delay: 0.25s; }
+@keyframes puff { from { opacity: 0.9; transform: translate(0, 0) scale(0.6); } to { opacity: 0; transform: translate(-16px, -8px) scale(1.6); } }
+.map-svg .puff { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* A world that just opened: the road builds itself, the lock pops off,
+   sparkles fly and the island bounces. */
+.map-svg .new-road .grow { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: road-grow 1.6s ease-in-out 0.8s forwards; }
+@keyframes road-grow { to { stroke-dashoffset: 0; } }
+.map-svg .new-road .grow-dash { opacity: 0; animation: fade-in 0.4s ease-out 2.4s forwards; }
+@keyframes fade-in { to { opacity: 1; } }
+.map-svg .unlock { transform-box: view-box; animation: unlock-pop 0.6s ease-in 2.4s forwards; }
+@keyframes unlock-pop { 0% { transform: scale(1); } 35% { transform: scale(1.35) rotate(-12deg); } 100% { transform: scale(0) rotate(40deg); opacity: 0; } }
+.map-svg .spark { opacity: 0; transform-box: view-box; animation: spark 0.9s ease-out 2.55s forwards; }
+@keyframes spark { 0% { opacity: 1; transform: translate(0, 0) scale(0.5); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3); } }
+.map-svg .world-isle.fresh .isle-pop { animation: pop-in 0.45s cubic-bezier(.3,1.6,.5,1) both, isle-bounce 0.7s ease-out 2.5s; }
+@keyframes isle-bounce { 30% { transform: scale(1.08, 0.94); } 60% { transform: scale(0.97, 1.05); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .map-svg *, #map-stage { animation: none !important; }
+  .map-svg .new-road .grow { stroke-dasharray: none; }
+  .map-svg .new-road .grow-dash { opacity: 1; }
+  .map-svg .unlock, .map-svg .spark { display: none; }
+}
+#meet-text { font-size: clamp(16px, 3.6vh, 24px); font-size: clamp(15px, 3.6cqh, 24px); max-width: 520px; margin: 6px auto 12px; }

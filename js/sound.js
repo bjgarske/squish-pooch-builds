@@ -74,6 +74,7 @@ export function createSound(config) {
     sparkle: () => { [1200, 1600, 2000, 2600].forEach((f, i) => tone({ type: 'triangle', from: f, dur: 0.12, vol: 0.12, delay: i * 0.05 })); },
     yip: () => { tone({ type: 'sawtooth', from: 700, to: 1100, dur: 0.06, vol: 0.08 }); tone({ type: 'sawtooth', from: 1100, to: 650, dur: 0.1, vol: 0.08, delay: 0.06 }); },
     fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', from: f, dur: i === 3 ? 0.5 : 0.16, vol: 0.25, delay: i * 0.14 })); },
+    boom: () => { noise({ dur: 0.3, vol: 0.55, freq: 250, q: 0.7 }); tone({ type: 'sine', from: 220, to: 60, dur: 0.3, vol: 0.4 }); [900, 1300, 1700].forEach((f, i) => tone({ type: 'triangle', from: f, dur: 0.08, vol: 0.1, delay: 0.08 + i * 0.05 })); },
     wah: () => { [392, 370, 349, 330].forEach((f, i) => tone({ type: 'triangle', from: f, to: f * 0.97, dur: i === 3 ? 0.6 : 0.25, vol: 0.2, delay: i * 0.28 })); },
   };
 

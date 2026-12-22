@@ -6,5 +6,6 @@
   "goma":    { "name": "Goma",    "radius": 26, "density": 0.004, "fur": "#b9774a", "cream": "#fbe6cc", "ability": "split",
                "about": "Tap the screen while Goma flies to make three pups!" },
   "daifuku": { "name": "Daifuku", "radius": 28, "density": 0.004, "fur": "#f4e3c8", "cream": "#ffffff", "ability": "grow",
-               "about": "Tap the screen while Daifuku flies to puff up huge!" }
+               "growSize": 1.9, "grownLike": "kuro", "grownBounce": 1.2, "grownPopHeight": 225, "opensWith": 2, "standIn": "kuro",
+               "about": "Tap while Daifuku flies to puff up huge! Puffed up, he smashes like Kuro and bounces off the ground." }
 }
