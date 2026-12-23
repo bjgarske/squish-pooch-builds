@@ -68,9 +68,16 @@ export function checkData(data) {
       if (w.pupBounce !== undefined && (!num(w.pupBounce) || w.pupBounce < 0 || w.pupBounce > 3)) {
         say(where, 'pupBounce should be a number from 0 (off) to 3: how many times its landing speed a pup bounces back with (1.2 = a bit faster than it came in)');
       }
+      if (w.pupForward !== undefined && (!num(w.pupForward) || w.pupForward < 0 || w.pupForward > 20)) {
+        say(where, 'pupForward should be a number from 0 to 20: how fast a bouncing pup keeps heading toward the Squeakies (4 is a gentle push)');
+      }
       if (w.pupPopHeight !== undefined && (!num(w.pupPopHeight) || w.pupPopHeight < 0 || w.pupPopHeight > 800)) {
         say(where, 'pupPopHeight should be a number of pixels from 0 to 800 (the screen is 900 tall, so 225 is a quarter)');
       }
+      if (w.groundFriction !== undefined && (!num(w.groundFriction) || w.groundFriction < 0 || w.groundFriction > 1)) {
+        say(where, 'groundFriction should be a number from 0 (slippery as ice, 0.01) to 1 (grippy grass is 0.9)');
+      }
+      if (w.snow !== undefined && typeof w.snow !== 'boolean') say(where, 'snow should be true (snowflakes fall in its levels) or false');
       if (w.jello !== undefined) {
         const j = w.jello;
         if (typeof j !== 'object' || j === null) say(where, 'jello should be like { "width": 240, "height": 70, "gap": 20 }');
@@ -83,8 +90,8 @@ export function checkData(data) {
       }
       for (const [k, v] of Object.entries(w.ground ?? {})) {
         if (k === 'hillScale') { if (!num(v) || v <= 0 || v > 4) say(where, 'ground hillScale should be a number from 0.2 to 4'); }
-        else if (['skyTop', 'skyBottom', 'hills', 'ground', 'dirt'].includes(k)) { if (!color(v)) say(where, `ground ${k} should be a color like "#7cc95a"`); }
-        else say(where, `ground has "${k}", which the game doesn't use (it knows skyTop, skyBottom, hills, ground, dirt, hillScale)`);
+        else if (['skyTop', 'skyBottom', 'hills', 'ground', 'dirt', 'snowCap'].includes(k)) { if (!color(v)) say(where, `ground ${k} should be a color like "#7cc95a"`); }
+        else say(where, `ground has "${k}", which the game doesn't use (it knows skyTop, skyBottom, hills, ground, dirt, snowCap, hillScale)`);
       }
     }
   }
@@ -97,13 +104,20 @@ export function checkData(data) {
     for (const k of ['burst', 'burstPower', 'bounce', 'lift']) {
       if (m[k] !== undefined && (!num(m[k]) || m[k] < 0)) say(`materials.json "${id}"`, `${k} should be a number, 0 or more`);
     }
+    if (m.frictionAir !== undefined && (!num(m.frictionAir) || m.frictionAir < 0 || m.frictionAir > 0.1)) say(`materials.json "${id}"`, 'frictionAir should be a number from 0 (keeps sliding) to 0.1 (stops quickly); most blocks leave it out');
     if (m.burst > 0 && !(m.strength > 0)) say(`materials.json "${id}"`, 'bursts (burst) but never breaks: give it a strength above 0');
   }
   for (const [id, s] of Object.entries(data.shibas ?? {})) {
     if (!num(s.radius) || s.radius < 10 || s.radius > 80) say(`shibas.json "${id}"`, 'radius should be between 10 and 80');
     if (!num(s.density)) say(`shibas.json "${id}"`, 'density should be a number');
     if (typeof s.fur !== 'string') say(`shibas.json "${id}"`, 'fur color is missing');
-    if (!['none', 'split', 'grow', undefined].includes(s.ability)) say(`shibas.json "${id}"`, 'ability should be none, split or grow');
+    if (!['none', 'split', 'grow', 'dash', undefined].includes(s.ability)) say(`shibas.json "${id}"`, 'ability should be none, split, grow or dash');
+    for (const [mat, k] of Object.entries(s.hits ?? {})) {
+      if (!(data.materials ?? {})[mat]) say(`shibas.json "${id}"`, `hits names "${mat}", which isn't in materials.json`);
+      else if (!num(k) || k < 0 || k > 5) say(`shibas.json "${id}"`, `hits "${mat}" should be a number from 0 to 5 (2 = twice as hard, 0.5 = half)`);
+    }
+    if (s.dashBoost !== undefined && (!num(s.dashBoost) || s.dashBoost < 1 || s.dashBoost > 4)) say(`shibas.json "${id}"`, 'dashBoost should be a number from 1 to 4: how many times faster the dash makes it');
+    if (s.dashSpeed !== undefined && (!num(s.dashSpeed) || s.dashSpeed < 0 || s.dashSpeed > 40)) say(`shibas.json "${id}"`, 'dashSpeed should be a number from 0 to 40: the slowest a dash goes (a full pull launches at 21)');
     if (s.opensWith !== undefined && (!Number.isInteger(s.opensWith) || s.opensWith < 2)) say(`shibas.json "${id}"`, 'opensWith should be the number of the world the pup joins in, like 2');
     if (s.opensWith !== undefined && !(data.shibas ?? {})[s.standIn]) say(`shibas.json "${id}"`, 'opensWith needs a standIn: the pup that plays in its place until then, like "kuro"');
     if (s.standIn !== undefined && (s.standIn === id || !(data.shibas ?? {})[s.standIn])) say(`shibas.json "${id}"`, `standIn "${s.standIn}" should be another pup in shibas.json`);
@@ -146,6 +160,13 @@ export function checkData(data) {
       if (!data.targets[t.type]) say(where, `target ${j + 1} has unknown type "${t.type}"`);
       if (!num(t.x) || t.x < 500 || t.x > 1580) say(where, `target ${j + 1} x should be between 500 and 1580`);
       if (t.up !== undefined && (!num(t.up) || t.up < 0)) say(where, `target ${j + 1} up should be 0 or more`);
+      if (t.onJello !== undefined && typeof t.onJello !== 'boolean') say(where, `target ${j + 1} onJello should be true (sit on top of the nearest jello mound) or left out`);
+    });
+    if (lv.walls !== undefined && !Array.isArray(lv.walls)) say(where, 'walls should be a list like [{ "x": 470, "w": 24, "up": 230, "h": 260 }]');
+    (Array.isArray(lv.walls) ? lv.walls : []).forEach((wl, j) => {
+      if (!num(wl.x) || wl.x < 300 || wl.x > 1700) say(where, `wall ${j + 1} x should be between 300 and 1700`);
+      if (!num(wl.w) || !num(wl.h) || wl.w < 5 || wl.h < 5) say(where, `wall ${j + 1} needs w and h (width and height)`);
+      if (wl.up !== undefined && (!num(wl.up) || wl.up < -200)) say(where, `wall ${j + 1} up should be a number (how high its bottom is above the grass; below 0 goes into the ground)`);
     });
     (lv.blocks ?? []).forEach((b, j) => {
       if (!data.materials[b.material]) say(where, `block ${j + 1} has unknown material "${b.material}"`);

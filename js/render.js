@@ -56,7 +56,7 @@ export function createRenderer(canvas, data) {
   }
 
   // ---------------------------------------------------------------- scenery
-  function drawBackground() {
+  function drawBackground(game) {
     const W = canvas.width;
     const H = canvas.height;
     const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -103,11 +103,48 @@ export function createRenderer(canvas, data) {
     }
     ctx.globalAlpha = 1;
 
+    // snow caps on the far hills
+    if (look.snow) {
+      ctx.fillStyle = look.snowCap ?? '#ffffff';
+      for (const [hx, hw, hh] of [[100, 500, 220], [650, 600, 160], [1250, 700, 250], [1900, 500, 180], [-500, 600, 200]]) {
+        const H2 = hh * (look.hillScale ?? 1);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(hx, GROUND_Y + 10, hw / 2, H2, 0, Math.PI, 0);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.moveTo(hx - hw / 2, GROUND_Y + 10 - H2 * 0.62);
+        for (let k = 0; k <= 8; k++) ctx.lineTo(hx - hw / 2 + (hw * k) / 8, GROUND_Y + 10 - H2 * (k % 2 ? 0.7 : 0.6));
+        ctx.lineTo(hx + hw / 2, GROUND_Y - H2 - 20);
+        ctx.lineTo(hx - hw / 2, GROUND_Y - H2 - 20);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Rolling jello hills (Bouncy Hills): the ground follows the level's hills
+    if (game?.ground) {
+      drawRollingGround(game, left, right);
+      ctx.restore();
+      return;
+    }
+
     // ground
     ctx.fillStyle = look.dirt;
     ctx.fillRect(left, GROUND_Y + 18, right - left, WORLD_H - GROUND_Y + 400);
     ctx.fillStyle = look.ground;
     ctx.fillRect(left, GROUND_Y, right - left, 22);
+    if (look.snow) {
+      // soft snow drifts along the top of the ground, with a shiny ice line
+      ctx.fillStyle = look.ground;
+      for (let x = Math.floor(left / 70) * 70; x < right; x += 70) {
+        ctx.beginPath();
+        ctx.ellipse(x + 35, GROUND_Y + 4, 44, 10 + ((x / 70) % 3) * 3, 0, Math.PI, 0);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(150,200,235,0.55)';
+      ctx.fillRect(left, GROUND_Y + 14, right - left, 4);
+    }
     ctx.fillStyle = 'rgba(0,0,0,0.08)';
     for (let x = Math.floor(left / 60) * 60; x < right; x += 60) {
       ctx.beginPath();
@@ -130,6 +167,73 @@ export function createRenderer(canvas, data) {
       }
     }
     ctx.restore();
+  }
+
+
+  // The rolling hills' top edge, with a jiggle where something just landed.
+  function hillTop(game, x) {
+    let y = game.groundAt(x);
+    const t = game.steps ?? time;
+    for (const w of game.groundWobble ?? []) {
+      const d = (x - w.x) / 90;
+      if (Math.abs(d) < 3) y += w.amt * 9 * Math.sin(t * 0.5 + w.seed) * Math.exp(-d * d) * Math.cos(d * 2);
+    }
+    return y + Math.sin(time * 0.05 + x * 0.01) * 0.8;
+  }
+
+  // Bouncy Hills: the ground is lime jello that rolls in smooth hills, with a
+  // darker band deeper down, a firm edge on top and a shine on each hilltop.
+  function drawRollingGround(game, left, right) {
+    const jello = (data.worlds?.worlds ?? []).find((w) => w.set === parseInt(game.level?.id, 10))?.jello ?? {};
+    const x0 = Math.floor(left / 10) * 10 - 10;
+    const x1 = right + 10;
+    const bottom = WORLD_H + 400;
+    const xs = [];
+    for (let x = x0; x <= x1; x += 10) xs.push(x);
+    const tops = xs.map((x) => hillTop(game, x));
+    const band = (off, color) => {
+      ctx.beginPath();
+      ctx.moveTo(x0, bottom);
+      xs.forEach((x, i) => ctx.lineTo(x, tops[i] + off));
+      ctx.lineTo(x1, bottom);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
+    band(0, look.ground);
+    band(34, jello.edge ?? '#8fc53a');
+    ctx.globalAlpha = 0.5;
+    band(40, look.ground);
+    ctx.globalAlpha = 1;
+    band(78, look.dirt);
+    // firm edge along the top
+    ctx.beginPath();
+    xs.forEach((x, i) => (i ? ctx.lineTo(x, tops[i]) : ctx.moveTo(x, tops[i])));
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = jello.edge ?? '#6aa51a';
+    ctx.stroke();
+    // a shine on each hilltop
+    const pts = game.ground.pts;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, h] = pts[i];
+      if (h < 30 || h <= pts[i - 1][1] || h < pts[i + 1][1] || x < left || x > right) continue;
+      const y = hillTop(game, x);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(x - 50, y + 18, 34, 8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.arc(x + 4, y + 16, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // little speckles in the dirt
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    for (let k = 0; k < xs.length; k += 6) {
+      ctx.beginPath();
+      ctx.arc(xs[k] + 30, tops[k] + 100 + (k % 12 ? 20 : 0), 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // ------------------------------------------------------------- the Boing
@@ -226,8 +330,22 @@ export function createRenderer(canvas, data) {
       ctx.fill();
     }
 
-    // round body
+    // round body (a fluffy pup gets a poofy edge and a soft blue outline so
+    // it shows up on the snow)
     ctx.fillStyle = def.fur;
+    if (def.fluffy) {
+      ctx.strokeStyle = '#9cc6e4';
+      ctx.lineWidth = Math.max(1.5, r * 0.05);
+      ctx.beginPath();
+      const n = 14;
+      for (let k = 0; k < n; k++) {
+        const a0 = (k / n) * Math.PI * 2;
+        ctx.arc(Math.cos(a0) * r * 0.9, Math.sin(a0) * r * 0.9, r * 0.24, a0 - Math.PI / 2, a0 + Math.PI / 2);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
@@ -462,6 +580,22 @@ export function createRenderer(canvas, data) {
         ctx.stroke();
         break;
       }
+      case 'ice': {
+        // see-through ice: frosty diagonal shines and a bright corner
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 3;
+        for (let k = -w; k < w + h; k += 22) {
+          ctx.beginPath();
+          ctx.moveTo(-w / 2 + k, -h / 2);
+          ctx.lineTo(-w / 2 + k - h * 0.6, h / 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        roundRect(ctx, -w / 2 + 4, -h / 2 + 4, Math.max(4, w * 0.3), Math.max(3, h * 0.14), 3);
+        ctx.fill();
+        break;
+      }
       case 'dots':
         for (let xx = -w / 2 + 20; xx < w / 2; xx += 40) for (let yy = -h / 2 + 20; yy < h / 2; yy += 36) {
           ctx.beginPath(); ctx.arc(xx + ((yy / 36) % 2) * 10, yy, 5, 0, Math.PI * 2); ctx.fill();
@@ -576,18 +710,19 @@ export function createRenderer(canvas, data) {
     const jello = (data.worlds?.worlds ?? []).find((w) => w.set === parseInt(game.level?.id, 10))?.jello ?? {};
     for (const m of game.mounds ?? []) {
       const { x, w, h, wobble, seed } = m.meta;
+      const GY = m.meta.base ?? GROUND_Y;
       const t = game.steps ?? time;
       const wob = wobble * Math.sin(t * 0.5 + seed);
       const hh = h * (1 - 0.35 * wob) + Math.sin(time * 0.05 + seed) * 1.5;
       const ww = w * (1 + 0.1 * wob);
       ctx.beginPath();
-      ctx.moveTo(x - ww / 2, GROUND_Y + 6);
+      ctx.moveTo(x - ww / 2, GY + 6);
       for (let i = 0; i <= 24; i++) {
         const u = i / 24;
         const ripple = 1 + wobble * 0.12 * Math.sin(u * 10 + t * 0.8);
-        ctx.lineTo(x - ww / 2 + ww * u, GROUND_Y - hh * Math.pow(Math.sin(Math.PI * u), 0.75) * ripple);
+        ctx.lineTo(x - ww / 2 + ww * u, GY - hh * Math.pow(Math.sin(Math.PI * u), 0.75) * ripple);
       }
-      ctx.lineTo(x + ww / 2, GROUND_Y + 6);
+      ctx.lineTo(x + ww / 2, GY + 6);
       ctx.closePath();
       ctx.globalAlpha = 0.9;
       ctx.fillStyle = jello.color ?? '#a6e22e';
@@ -599,19 +734,48 @@ export function createRenderer(canvas, data) {
       // shine
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
       ctx.beginPath();
-      ctx.ellipse(x - ww * 0.18, GROUND_Y - hh * 0.62, ww * 0.12, hh * 0.13, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(x - ww * 0.18, GY - hh * 0.62, ww * 0.12, hh * 0.13, -0.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.beginPath();
-      ctx.arc(x + ww * 0.12, GROUND_Y - hh * 0.4, Math.max(3, hh * 0.07), 0, Math.PI * 2);
+      ctx.arc(x + ww * 0.12, GY - hh * 0.4, Math.max(3, hh * 0.07), 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+
+  // Jello walls (levels.json "walls"): lime jello slabs that wobble when hit.
+  function drawWalls(game) {
+    const jello = (data.worlds?.worlds ?? []).find((w) => w.set === parseInt(game.level?.id, 10))?.jello ?? {};
+    const t = game.steps ?? time;
+    for (const wl of game.walls ?? []) {
+      const { x, y, w, h, wobble, seed } = wl.meta;
+      const wob = wobble * Math.sin(t * 0.6 + seed);
+      const ww = w * (1 + 0.25 * wob) + Math.sin(time * 0.05 + seed) * 1;
+      const hh = h * (1 - 0.04 * wob);
+      ctx.save();
+      ctx.translate(x, y);
+      roundRect(ctx, -ww / 2, -hh / 2, ww, hh, Math.min(14, ww / 2, hh / 2));
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = jello.color ?? '#a6e22e';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = jello.edge ?? '#6aa51a';
+      ctx.stroke();
+      // shine along the long side
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      if (hh > ww) ctx.ellipse(-ww * 0.18, -hh * 0.2, Math.max(2, ww * 0.12), hh * 0.25, 0, 0, Math.PI * 2);
+      else ctx.ellipse(-ww * 0.2, -hh * 0.18, ww * 0.25, Math.max(2, hh * 0.12), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
   }
 
   function draw(game, extras = {}) {
     time += 1;
     if (game.level?.id && look.id !== game.level.id) look = { ...groundLook(data, game.level.id), id: game.level.id };
-    drawBackground();
+    drawBackground(game);
     ctx.save();
     ctx.setTransform(view.scale, 0, 0, view.scale, view.ox, view.oy);
 
@@ -629,8 +793,26 @@ export function createRenderer(canvas, data) {
       ctx.stroke();
     }
     drawJello(game);
+    drawWalls(game);
     for (const b of game.bodies) if (b.meta.kind === 'block') drawBlock(b);
     for (const b of game.bodies) if (b.meta.kind === 'target') drawTarget(b);
+    // speed lines behind a dashing pup
+    for (const b of game.bodies) {
+      if (b.meta.kind !== 'shiba' || !b.meta.dashing || b.speed < 8) continue;
+      const ux = b.velocity.x / b.speed;
+      const uy = b.velocity.y / b.speed;
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      for (const off of [-0.6, 0, 0.6]) {
+        const sx = b.position.x - ux * b.meta.r * 1.2 - uy * off * b.meta.r;
+        const sy = b.position.y - uy * b.meta.r * 1.2 + ux * off * b.meta.r;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - ux * (40 + Math.abs(off) * -20), sy - uy * (40 + Math.abs(off) * -20));
+        ctx.stroke();
+      }
+    }
     for (const b of game.bodies) {
       if (b.meta.kind === 'shiba') drawShiba(b.meta.type, b.position.x, b.position.y, b.meta.r, b.angle, b.meta.squish, b.meta.squishAngle);
     }
@@ -675,7 +857,30 @@ export function createRenderer(canvas, data) {
     }
 
     drawEffects(game, extras.texts ?? []);
+    if (look.snow) drawSnowfall();
     ctx.restore();
+  }
+
+  // Slippy Ice: snowflakes drifting down in front of everything.
+  function drawSnowfall() {
+    const left = -view.ox / view.scale;
+    const right = (canvas.width - view.ox) / view.scale;
+    const top = -view.oy / view.scale;
+    const span = right - left;
+    const tall = GROUND_Y + 40 - top;
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 70; i++) {
+      const rnd = rand(i + 7);
+      const fall = 0.6 + rnd() * 0.9;
+      const size = 2 + rnd() * 4;
+      const x0 = rnd() * span;
+      const y0 = rnd() * tall;
+      const y = top + ((y0 + time * fall) % tall);
+      const x = left + ((x0 + Math.sin((time + i * 40) * 0.02) * 30) % span + span) % span;
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // Draws one shiba into a small canvas (for buttons and menus).

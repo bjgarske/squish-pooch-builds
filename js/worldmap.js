@@ -5,7 +5,7 @@
 // Each world is one set of levels (set 1 = levels coded 1a..1z). Colors and
 // names come from data/worlds.json.
 
-import { codeSet } from './stars.js';
+import { codeSet, passed } from './stars.js';
 
 export const MAP_W = 1000;
 export const MAP_H = 560;
@@ -43,10 +43,10 @@ function worldsOpen(data, stars, lock, worlds) {
   const setOf = (lv) => codeSet(lv.id);
   return worlds.map((w, k) => {
     if (!lock || k === 0) return true;
-    if (data.levels.some((lv) => setOf(lv) === w.set && (stars[lv.id] ?? 0) > 0)) return true;
+    if (data.levels.some((lv) => setOf(lv) === w.set && passed(stars, lv.id))) return true;
     if (Number.isInteger(w.starsToOpen)) return total >= w.starsToOpen;
     const before = data.levels.filter((lv) => setOf(lv) === worlds[k - 1].set);
-    return before.length > 0 && (stars[before.at(-1).id] ?? 0) > 0;
+    return before.length > 0 && passed(stars, before.at(-1).id);
   });
 }
 
@@ -58,12 +58,12 @@ export function levelsOpen(data, stars, lock = true) {
   const wOpen = worldsOpen(data, stars, lock, worlds);
   const openSet = new Set(worlds.filter((_, k) => wOpen[k]).map((w) => w.set));
   return data.levels.map((lv, i) => {
-    if (!lock || (stars[lv.id] ?? 0) > 0) return true;
+    if (!lock || passed(stars, lv.id)) return true;
     const set = codeSet(lv.id);
     if (!openSet.has(set)) return false;
     let j = i - 1;
     while (j >= 0 && codeSet(data.levels[j].id) !== set) j -= 1;
-    return j < 0 || (stars[data.levels[j].id] ?? 0) > 0;
+    return j < 0 || passed(stars, data.levels[j].id);
   });
 }
 
@@ -143,6 +143,7 @@ export function groundLook(data, levelId) {
   const w = worldList(data).find((x) => x.set === codeSet(levelId));
   const look = { ...base };
   for (const [k, v] of Object.entries(w?.ground ?? {})) if (v !== '' && v !== undefined) look[k] = v;
+  look.snow = !!w?.snow; // Slippy Ice: snowflakes and snowy ground
   return look;
 }
 
@@ -434,27 +435,19 @@ export function overworldSvg(data, states, { fresh = new Set() } = {}) {
   const lay = overworldLayout(states.length);
   let s = `<svg class="map-svg" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" font-family="Trebuchet MS, Nunito, sans-serif">`;
   s += sea(SEA(data));
-  // Islands first (the road crosses the sea between them).
+  // Islands first (the road crosses the sea between them), then the roads,
+  // then each island's trees, hills and ice on top, so a road runs behind
+  // them instead of over them (Benton, Dec 22: the road to Slippy Ice looked
+  // broken where its edge lay over the hills). Each island is two groups (land,
+  // then its top layer), both popping and wiggling together.
+  const isleGroup = (k, st, inner) => {
+    const p = lay.spots[k];
+    return `<g class="world-isle${st.open ? ' open' : ' locked'}${st.comingSoon ? ' soon' : ''}${fresh.has(k) ? ' fresh' : ''}" data-world="${k}">`
+      + `<g class="isle-pop" style="transform-origin:${fmt(p.x)}px ${fmt(p.y)}px">${inner}</g></g>`;
+  };
   states.forEach((st, k) => {
     const p = lay.spots[k];
-    const w = st.world;
-    const outline = blob(p.x, p.y, p.r, p.r * 0.72, w.set * 31 + 5);
-    s += `<g class="world-isle${st.open ? ' open' : ' locked'}${st.comingSoon ? ' soon' : ''}${fresh.has(k) ? ' fresh' : ''}" data-world="${k}">`;
-    s += `<g class="isle-pop" style="transform-origin:${fmt(p.x)}px ${fmt(p.y)}px">`;
-    s += island(outline, w);
-    s += decorations(w.deco, outline, [{ x: p.x, y: p.y + p.r * 0.35, r: 46 }], w.set * 13 + 1, 6, { x0: p.x - p.r, x1: p.x + p.r, y0: p.y - p.r, y1: p.y + p.r });
-    s += `<circle class="isle-hit" cx="${fmt(p.x)}" cy="${fmt(p.y)}" r="${fmt(p.r)}" fill="transparent"/>`;
-    if (!st.open && !st.comingSoon) s += lockBadge(p.x, p.y - 10, 1.6);
-    if (fresh.has(k)) {
-      s += `<g class="unlock" style="transform-origin:${fmt(p.x)}px ${fmt(p.y - 10)}px">${lockBadge(p.x, p.y - 10, 1.6)}</g>`;
-      let sparks = '';
-      for (let j = 0; j < 10; j++) {
-        const a = (j / 10) * Math.PI * 2;
-        sparks += `<circle class="spark" cx="${fmt(p.x)}" cy="${fmt(p.y - 10)}" r="6" fill="${j % 2 ? '#ffd23f' : '#ff6b9a'}" style="--dx:${fmt(Math.cos(a) * 90)}px;--dy:${fmt(Math.sin(a) * 70)}px"/>`;
-      }
-      s += `<g class="sparks">${sparks}</g>`;
-    }
-    s += '</g></g>';
+    s += isleGroup(k, st, island(blob(p.x, p.y, p.r, p.r * 0.72, st.world.set * 31 + 5), st.world));
   });
   // Roads between neighbouring islands: solid once the next world is open.
   for (let k = 1; k < states.length; k++) {
@@ -467,6 +460,24 @@ export function overworldSvg(data, states, { fresh = new Set() } = {}) {
       s += `<g class="map-road" pointer-events="none">${road(lay.route, states[k - 1].world, lay.stopAt[k - 1], lay.stopAt[k], !solid)}</g>`;
     }
   }
+  states.forEach((st, k) => {
+    const p = lay.spots[k];
+    const w = st.world;
+    const outline = blob(p.x, p.y, p.r, p.r * 0.72, w.set * 31 + 5);
+    let top = decorations(w.deco, outline, [{ x: p.x, y: p.y + p.r * 0.35, r: 46 }], w.set * 13 + 1, 6, { x0: p.x - p.r, x1: p.x + p.r, y0: p.y - p.r, y1: p.y + p.r });
+    top += `<circle class="isle-hit" cx="${fmt(p.x)}" cy="${fmt(p.y)}" r="${fmt(p.r)}" fill="transparent"/>`;
+    if (!st.open && !st.comingSoon) top += lockBadge(p.x, p.y - 10, 1.6);
+    if (fresh.has(k)) {
+      top += `<g class="unlock" style="transform-origin:${fmt(p.x)}px ${fmt(p.y - 10)}px">${lockBadge(p.x, p.y - 10, 1.6)}</g>`;
+      let sparks = '';
+      for (let j = 0; j < 10; j++) {
+        const a = (j / 10) * Math.PI * 2;
+        sparks += `<circle class="spark" cx="${fmt(p.x)}" cy="${fmt(p.y - 10)}" r="6" fill="${j % 2 ? '#ffd23f' : '#ff6b9a'}" style="--dx:${fmt(Math.cos(a) * 90)}px;--dy:${fmt(Math.sin(a) * 70)}px"/>`;
+      }
+      top += `<g class="sparks">${sparks}</g>`;
+    }
+    s += isleGroup(k, st, top);
+  });
   // Name signs and progress.
   states.forEach((st, k) => {
     const p = lay.spots[k];

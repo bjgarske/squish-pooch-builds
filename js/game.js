@@ -51,8 +51,11 @@ export const GRAVITY_PER_STEP = GRAVITY * GRAVITY_SCALE * STEP_MS * STEP_MS;
 
 // Where the jello mounds go: humps `width` wide and `height` tall, side by
 // side along the grass from x 380 (past the launcher) to the right edge,
-// leaving `gap` px clear around anything that stands on the grass.
-export function jelloMounds(level, jello) {
+// leaving `gap` px clear around anything that stands on the grass. A squeaky
+// marked "onJello" gets a mound of its own right under it first (narrower if
+// things stand close by); the mound says which squeaky it holds (`holds`,
+// the squeaky's place in the level's list, from 0).
+export function jelloMounds(level, jello, { anchoredOnly = false } = {}) {
   if (!jello) return [];
   const w = jello.width ?? 240;
   const h = jello.height ?? 70;
@@ -63,9 +66,24 @@ export function jelloMounds(level, jello) {
     const half = b.shape === 'round' ? b.r : b.w / 2;
     busy.push([b.x - half - gap, b.x + half + gap]);
   }
-  for (const t of level.targets ?? []) if ((t.up ?? 0) <= h) busy.push([t.x - 40 - gap, t.x + 40 + gap]);
+  for (const t of level.targets ?? []) if (!t.onJello && (t.up ?? 0) <= h) busy.push([t.x - 40 - gap, t.x + 40 + gap]);
+  const anchored = [];
+  (level.targets ?? []).forEach((t, i) => {
+    if (!t.onJello) return;
+    let half = w / 2;
+    for (const [l, r] of [...busy, ...anchored.map((m) => [m.x - m.w / 2, m.x + m.w / 2])]) {
+      if (r <= t.x) half = Math.min(half, t.x - r);
+      else if (l >= t.x) half = Math.min(half, l - t.x);
+      else half = 0;
+    }
+    half = Math.min(half, WORLD_W - t.x);
+    if (half * 2 >= 110) anchored.push({ x: t.x, w: half * 2, h: Math.min(h, half * 0.8), holds: i });
+    else busy.push([t.x - 40 - gap, t.x + 40 + gap]); // no room: it sits on the grass
+  });
+  for (const m of anchored) busy.push([m.x - m.w / 2, m.x + m.w / 2]);
   busy.sort((p, q) => p[0] - q[0]);
-  const out = [];
+  const out = [...anchored];
+  if (anchoredOnly) return out; // rolling hills: the hills themselves are the jello
   let x = jello.from ?? 380;
   const end = WORLD_W;
   while (x < end - 100) {
@@ -77,7 +95,112 @@ export function jelloMounds(level, jello) {
     x += Math.max(width, 1);
   }
   // (spots narrower than 110 px stay flat grass)
-  return out;
+  return out.sort((p, q) => p.x - q.x);
+}
+
+// Rolling hills (worlds.json "hills", Bouncy Hills; Benton, Dec 22: "the flat
+// line that everything is sitting on should have hills, just like the
+// background"). The ground's top rolls in smooth hills up to `height` px above
+// GROUND_Y, about `length` px from one hilltop to the next, starting past the
+// launcher at x `from`. Each level gets its own hills (from its code). Under
+// every block, squeaky and jello mound the ground is flat (a little plateau,
+// `pad` px wider on each side), so a level's things stand where they were
+// designed, just lifted onto the hill. `shoulder` is how wide the slope from a
+// plateau back to the rolling hills is.
+//
+// Returns null (flat ground) or { at(x): height above GROUND_Y, pts: [[x, h]],
+// plateaus: [{ l, r, h }] }.
+export function groundProfile(level, worldDef) {
+  const hills = worldDef?.hills;
+  if (!hills) return null;
+  const A = hills.height ?? 110;
+  const L = hills.length ?? 620;
+  const from = hills.from ?? 360;
+  const pad = hills.pad ?? 12;
+  const shoulder = hills.shoulder ?? 110;
+  let seed = 7;
+  for (const ch of String(level.id ?? '')) seed = (seed * 31 + ch.charCodeAt(0)) % 100003;
+  const ph1 = ((seed % 997) / 997) * Math.PI * 2;
+  const ph2 = ((seed % 389) / 389) * Math.PI * 2;
+  const smooth = (t) => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); };
+  const roll = (x) => {
+    if (x <= from) return 0;
+    const u = x - from;
+    const w = 0.62 * (0.5 - 0.5 * Math.cos((2 * Math.PI * u) / L + ph1)) +
+      0.38 * (0.5 - 0.5 * Math.cos((2 * Math.PI * u) / (L * 0.53) + ph2));
+    return A * smooth(u / 160) * w;
+  };
+  // where things stand: every block and squeaky, and each squeaky's own mound
+  const spans = [];
+  const mounds = jelloMounds(level, worldDef.jello, { anchoredOnly: true });
+  for (const b of level.blocks ?? []) {
+    const half = b.shape === 'round' ? b.r : b.w / 2;
+    spans.push([b.x - half - pad, b.x + half + pad]);
+  }
+  (level.targets ?? []).forEach((t, i) => {
+    const m = mounds.find((q) => q.holds === i);
+    const half = m ? m.w / 2 : 40;
+    spans.push([t.x - half - pad, t.x + half + pad]);
+  });
+  spans.sort((p, q) => p[0] - q[0]);
+  const plateaus = [];
+  for (const [l, r] of spans) {
+    const last = plateaus.at(-1);
+    if (last && l <= last.r) last.r = Math.max(last.r, r);
+    else plateaus.push({ l, r });
+  }
+  // a flat spot sits as high as the hill it's on (its highest point)
+  for (const p of plateaus) {
+    p.h = 0;
+    for (let x = p.l; x <= p.r; x += 10) p.h = Math.max(p.h, roll(x));
+  }
+  // keep the slope between two flat spots gentle (no cliffs), starting from
+  // the flat ground by the launcher
+  const steep = hills.steep ?? 0.35;
+  for (let k = 0; k < plateaus.length; k++) {
+    const p = plateaus[k];
+    const prev = k ? plateaus[k - 1] : { r: from, h: 0 };
+    p.h = Math.min(p.h, prev.h + Math.max(0, p.l - prev.r) * steep);
+  }
+  for (let k = plateaus.length - 2; k >= 0; k--) {
+    const p = plateaus[k];
+    const next = plateaus[k + 1];
+    p.h = Math.min(p.h, next.h + (next.l - p.r) * steep);
+  }
+  for (const p of plateaus) p.h = Math.round(Math.max(0, p.h));
+  // Between two plateaus the ground dips into a little valley, so the
+  // ground rolls up and down from one thing to the next.
+  const dipMax = hills.dip ?? 45;
+  const at = (x) => {
+    let left = null;
+    let right = null;
+    for (const p of plateaus) {
+      if (x >= p.l && x <= p.r) return p.h;
+      if (p.r < x) left = p;
+      else if (!right && p.l > x) right = p;
+    }
+    let base = roll(x);
+    if (left && right) {
+      const g = right.l - left.r;
+      const dip = Math.min(dipMax, g * 0.3) * Math.sin((Math.PI * (x - left.r)) / g);
+      base = Math.min(base, Math.min(left.h, right.h) - dip * (1 - smooth((g - 2 * shoulder) / 300)));
+    }
+    let wb = 1;
+    let sum = 0;
+    let wsum = 0;
+    for (const p of [left, right]) {
+      if (!p) continue;
+      const d = p.r < x ? x - p.r : p.l - x;
+      const k = 1 - smooth(d / shoulder);
+      sum += p.h * k;
+      wsum += k;
+      wb *= 1 - k;
+    }
+    return Math.max(-30, (base * wb + sum) / (wb + wsum));
+  };
+  const pts = [];
+  for (let x = -600; x <= WORLD_W + 600; x += 10) pts.push([x, at(x)]);
+  return { at, pts, plateaus };
 }
 
 // The level's pups, with any pup the player hasn't found yet swapped for its
@@ -104,6 +227,9 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
   const pupBounce = clamp(worldDef.pupBounce ?? 0, 0, 3);
   // launch speed that rises pupPopHeight px
   const pupPopSpeed = Math.sqrt(2 * GRAVITY_PER_STEP * clamp(worldDef.pupPopHeight ?? 0, 0, 800));
+  // every third bounce of a pup heads it on toward the squeakies at least
+  // this fast, so bounces can't keep throwing it back at the launcher
+  const pupForward = clamp(worldDef.pupForward ?? 0, 0, 20);
 
   const engine = Engine.create({
     enableSleeping: true,
@@ -139,11 +265,50 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
   const emit = (type, x = 0, y = 0, extra = {}) => game.events.push({ type, x, y, ...extra });
 
   // --- build the level -----------------------------------------------------
-  const ground = Bodies.rectangle(WORLD_W / 2, GROUND_Y + 200, WORLD_W * 3, 400, {
-    isStatic: true, friction: 0.9, label: 'ground',
+  // Slippy Ice: worlds.json "groundFriction" makes the ground slippery (0.01),
+  // so things slide along it a long way once pushed.
+  const groundFriction = clamp(worldDef.groundFriction ?? 0.9, 0, 1);
+  const profile = groundProfile(level, worldDef);
+  const groundTop = profile ? GROUND_Y + 60 : GROUND_Y; // rolling hills: the slices make the top
+  const ground = Bodies.rectangle(WORLD_W / 2, groundTop + 200, WORLD_W * 3, 400, {
+    isStatic: true, friction: groundFriction, label: 'ground',
   });
+  ground.friction = groundFriction; // (a static body starts at 1)
   ground.meta = { kind: 'ground' };
   Composite.add(world, ground);
+
+  // Rolling hills: the hill tops are made of many slim slices of ground that
+  // follow the hills' shape (straight runs are one slice). Things bounce off
+  // them at the slope's angle.
+  game.ground = profile;
+  game.groundAt = (x) => GROUND_Y - (profile ? profile.at(x) : 0);
+  game.groundWobble = []; // where the jello hills were hit: { x, amt }
+  if (profile) {
+    const pts = profile.pts;
+    let i = 0;
+    while (i < pts.length - 1) {
+      const [x0, h0] = pts[i];
+      let j = i + 1;
+      const slope = (pts[j][1] - h0) / (pts[j][0] - x0);
+      // one slice for as long as the slope stays the same
+      while (j < pts.length - 1 && Math.abs((pts[j + 1][1] - pts[j][1]) / (pts[j + 1][0] - pts[j][0]) - slope) < 0.004) j += 1;
+      const [x1, h1] = pts[j];
+      {
+        const verts = [
+          { x: x0, y: GROUND_Y - h0 }, { x: x1, y: GROUND_Y - h1 },
+          { x: x1, y: GROUND_Y + 120 }, { x: x0, y: GROUND_Y + 120 },
+        ];
+        const c = Matter.Vertices.centre(verts);
+        const slice = Bodies.fromVertices(c.x, c.y, [verts], { isStatic: true, friction: groundFriction, label: 'ground' });
+        Body.setPosition(slice, c);
+        slice.friction = groundFriction;
+        slice.meta = { kind: 'ground', hill: true };
+        Composite.add(world, slice);
+      }
+      i = j;
+    }
+  }
+  const baseY = (x) => game.groundAt(x);
 
   function addBody(body, meta) {
     body.meta = { squish: 0, squishAngle: 0, ...meta };
@@ -160,12 +325,27 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
   // on the grass wherever nothing stands on it, so pups bounce off them at
   // all sorts of angles. They're part of the ground: bouncy, never break.
   game.mounds = [];
-  for (const m of jelloMounds(level, worldDef.jello)) {
+  for (const m of jelloMounds(level, worldDef.jello, { anchoredOnly: !!profile })) {
     const R = (m.w * m.w / 4 + m.h * m.h) / (2 * m.h);
-    const body = Bodies.circle(m.x, GROUND_Y - m.h + R, R, { isStatic: true, friction: 0.6, label: 'ground' });
-    body.meta = { kind: 'ground', mound: true, x: m.x, w: m.w, h: m.h, wobble: 0, seed: m.x };
+    const base = baseY(m.x);
+    const body = Bodies.circle(m.x, base - m.h + R, R, { isStatic: true, friction: 0.6, label: 'ground' });
+    body.meta = { kind: 'ground', mound: true, x: m.x, w: m.w, h: m.h, base, holds: m.holds, wobble: 0, seed: m.x };
     Composite.add(world, body);
     game.mounds.push(body);
+  }
+
+  // Jello walls (levels.json "walls", Benton, Dec 22: 2-25 has bouncy jello
+  // walls on the left and right and a jello ceiling, so pups ping around
+  // inside). Each is a slab of the ground's jello: x = its middle, w = width,
+  // up = how high its bottom is above the flat grass line (it can go below,
+  // into the hills), h = height. They never break and don't flatten the hills.
+  game.walls = [];
+  for (const wl of level.walls ?? []) {
+    const cy = GROUND_Y - (wl.up ?? 0) - wl.h / 2;
+    const body = Bodies.rectangle(wl.x, cy, wl.w, wl.h, { isStatic: true, friction: 0.6, restitution: 0.8, label: 'ground' });
+    body.meta = { kind: 'ground', wall: true, x: wl.x, y: cy, w: wl.w, h: wl.h, wobble: 0, seed: wl.x + wl.h };
+    Composite.add(world, body);
+    game.walls.push(body);
   }
 
   const blockBodies = [];
@@ -178,11 +358,12 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
       sleepThreshold: floats ? 1e9 : 30,
     };
     if (floats) common.frictionAir = 0.06;
+    else if (mat.frictionAir !== undefined) common.frictionAir = mat.frictionAir; // ice keeps sliding
     let body;
     if (b.shape === 'round') {
-      body = Bodies.circle(b.x, GROUND_Y - (b.up ?? 0) - b.r, b.r, common);
+      body = Bodies.circle(b.x, baseY(b.x) - (b.up ?? 0) - b.r, b.r, common);
     } else {
-      body = Bodies.rectangle(b.x, GROUND_Y - (b.up ?? 0) - b.h / 2, b.w, b.h, common);
+      body = Bodies.rectangle(b.x, baseY(b.x) - (b.up ?? 0) - b.h / 2, b.w, b.h, common);
     }
     blockBodies.push(addBody(body, {
       kind: 'block', material: b.material, shape: b.shape ?? 'box', w: b.w, h: b.h, r: b.r,
@@ -191,13 +372,25 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
     }));
   }
 
-  for (const t of level.targets ?? []) {
+  // A squeaky marked "onJello" sits on top of its own jello mound; with no
+  // jello (or no room for a mound) it sits on the grass.
+  (level.targets ?? []).forEach((t, i) => {
     const def = data.targets[t.type];
-    const body = Bodies.circle(t.x, GROUND_Y - (t.up ?? 0) - def.radius, def.radius, {
+    const tx = t.x;
+    const mound = t.onJello ? game.mounds.find((m) => m.meta.holds === i) : null;
+    const up = mound ? mound.meta.h : (t.onJello ? 0 : t.up ?? 0);
+    const body = Bodies.circle(tx, baseY(tx) - up - def.radius, def.radius, {
       density: def.density, friction: 0.6, restitution: 0.2, label: 'target', sleepThreshold: 30,
     });
-    addBody(body, { kind: 'target', type: t.type, r: def.radius, hp: def.toughness, maxHp: def.toughness });
-  }
+    addBody(body, { kind: 'target', type: t.type, r: def.radius, hp: def.toughness, maxHp: def.toughness, onJello: !!t.onJello });
+    if (mound) {
+      // A round squeaky won't balance on a round hill by itself: a soft
+      // invisible pin keeps it on top until something knocks it off.
+      body.meta.pin = Constraint.create({ pointA: { x: tx, y: body.position.y }, bodyB: body, length: 0, stiffness: 0.05, damping: 0.1 });
+      Composite.add(world, body.meta.pin);
+      mound.meta.sitter = body;
+    }
+  });
 
   const targetBodies = game.bodies.filter((b) => b.meta.kind === 'target');
 
@@ -253,9 +446,17 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
     for (const b of game.bodies) if (!b.isStatic) Sleeping.set(b, false);
   }
 
+  // Let a squeaky off its jello mound (see "onJello").
+  function unpin(body) {
+    if (!body.meta?.pin) return;
+    Composite.remove(world, body.meta.pin);
+    body.meta.pin = null;
+  }
+
   function remove(body, why) {
     if (body.meta.removed) return;
     body.meta.removed = true;
+    unpin(body);
     Composite.remove(world, body);
     // Cut any balloon string tied to it. When a balloon pops, the other
     // balloons holding the same thing let go too, so it all drops; a balloon
@@ -321,7 +522,7 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
           // off the flat grass: straight up; off a jello mound: away from its middle
           let nx = 0;
           let ny = -1;
-          if (gnd.meta.mound) {
+          if (gnd.meta.mound || gnd.meta.hill || gnd.meta.wall) {
             nx = n.x; ny = n.y;
             if (nx * (other.position.x - gnd.position.x) + ny * (other.position.y - gnd.position.y) < 0) { nx = -nx; ny = -ny; }
           }
@@ -334,16 +535,40 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
           if (worldPup || own > 0 || ownPop > 0) {
             const extra = worldPup && (own > 0 || ownPop > 0) ? 1.25 : 1;
             const boost = Math.max(impact * Math.max(pupBounce, own), Math.max(pupPopSpeed, ownPop)) * extra;
-            bounces.push({ body: other, nx, ny, boost, ground: true });
+            bounces.push({ body: other, nx, ny, boost, ground: true, forward: pupForward || (own > 0 ? 3 : 0) });
             continue;
           }
           const hop = groundBounce;
           if (hop > 0) bounces.push({ body: other, nx, ny, boost: impact * Math.min(hop, 0.95), ground: true });
         }
       }
-      // a jello mound wobbles when something lands on it
-      for (const m of [a, b]) {
-        if (m.meta?.mound && impact > 1) m.meta.wobble = Math.min(1, Math.max(m.meta.wobble, impact / 10));
+      // the jello hills wobble where something lands on them
+      for (const [h, other] of [[a, b], [b, a]]) {
+        if (!h.meta?.hill || impact < 2 || other.isStatic) continue;
+        const near = game.groundWobble.find((w) => Math.abs(w.x - other.position.x) < 80);
+        const amt = Math.min(1, impact / 12);
+        if (near) near.amt = Math.max(near.amt, amt);
+        else if (game.groundWobble.length < 8) game.groundWobble.push({ x: other.position.x, amt, seed: game.steps });
+      }
+      // a jello wall wobbles where it's hit
+      for (const [w, other] of [[a, b], [b, a]]) {
+        if (w.meta?.wall && impact > 1 && !other.isStatic) w.meta.wobble = Math.min(1, Math.max(w.meta.wobble, impact / 10));
+      }
+      // a jello mound wobbles when something lands on it, and a hard landing
+      // jiggles the squeaky on top up into the air
+      for (const [m, other] of [[a, b], [b, a]]) {
+        if (!m.meta?.mound) continue;
+        if (impact > 1) m.meta.wobble = Math.min(1, Math.max(m.meta.wobble, impact / 10));
+        const sitter = m.meta.sitter;
+        if (sitter?.meta.pin && other !== sitter && impact > 4 && game.steps >= GRACE_STEPS) {
+          unpin(sitter);
+          Sleeping.set(sitter, false);
+          Body.setVelocity(sitter, { x: sitter.velocity.x, y: sitter.velocity.y - Math.min(impact * 0.6, 7) });
+        }
+      }
+      // anything bumping a squeaky on a mound knocks it loose
+      for (const [self, other] of [[a, b], [b, a]]) {
+        if (self.meta?.pin && other.meta?.kind !== 'ground' && impact > 0.5) unpin(self);
       }
       for (const [self, other] of [[a, b], [b, a]]) {
         if (!self.meta || self.meta.kind === 'ground') continue;
@@ -357,6 +582,9 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
         let dmg = Math.max(0, impact - 1) * massRatio;
         // a direct bonk from a pup always counts double on squeakies
         if (self.meta.kind === 'target' && other.meta?.kind === 'shiba' && impact > 0.8) dmg = Math.max(dmg * 2, self.meta.hp);
+        // some pups are strong or weak against a material (shibas.json "hits":
+        // Yuki smashes wood and ice but barely dents brick)
+        if (self.meta.kind === 'block' && other.meta?.kind === 'shiba') dmg *= data.shibas[other.meta.type]?.hits?.[self.meta.material] ?? 1;
         if (dmg > 0) damage(self, dmg);
       }
     }
@@ -423,7 +651,7 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
     return true;
   };
 
-  // Tap during flight: Goma splits in three, Daifuku puffs up.
+  // Tap during flight: Goma splits in three, Daifuku puffs up, Yuki dashes.
   game.useAbility = () => {
     if (game.state !== 'flying' || game.abilityUsed || game.flying.length === 0) return false;
     const lead = game.flying[0];
@@ -455,6 +683,21 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
       if (like) Body.setMass(lead, like.density * Math.PI * like.radius * like.radius);
       if (def.grownBounce > 0) lead.meta.groundBounce = def.grownBounce;
       if (def.grownPopHeight > 0) lead.meta.popSpeed = Math.sqrt(2 * GRAVITY_PER_STEP * def.grownPopHeight);
+    } else if (ability === 'dash') {
+      // Burst forward: on the way it's going (flattened, never backward), and
+      // faster: "dashBoost" times its speed, at least "dashSpeed".
+      const def = data.shibas[lead.meta.type];
+      const v = lead.velocity;
+      let dx = Math.max(v.x, 0.5);
+      let dy = v.y * 0.4;
+      const len = Math.hypot(dx, dy);
+      dx /= len; dy /= len;
+      const speed = Math.max(Math.hypot(v.x, v.y) * (def.dashBoost ?? 1.8), def.dashSpeed ?? 20);
+      Body.setVelocity(lead, { x: dx * speed, y: dy * speed });
+      lead.meta.squish = 0.3;
+      lead.meta.squishAngle = Math.atan2(dy, dx);
+      lead.meta.dashing = true;
+      game.effects.push({ kind: 'puff', x: x - dx * 30, y: y - dy * 30, t: 0, color: '#ffffff', seed: game.steps });
     }
     game.effects.push({ kind: 'sparkle', x, y, t: 0, seed: game.steps });
     emit('ability', x, y, { ability });
@@ -498,6 +741,9 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
 
     decayEffects();
     for (const m of game.mounds) m.meta.wobble *= 0.965;
+    for (const w of game.walls) w.meta.wobble *= 0.95;
+    for (const w of game.groundWobble) w.amt *= 0.965;
+    game.groundWobble = game.groundWobble.filter((w) => w.amt > 0.02);
 
     if (game.targetsLeft() === 0) {
       game.endTimer += 1;
@@ -549,16 +795,25 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
   }
 
   function doBounces() {
-    for (const { body, nx, ny, boost, ground } of bounces.splice(0)) {
+    for (const { body, nx, ny, boost, ground, forward = 0 } of bounces.splice(0)) {
       if (body.meta.removed) continue;
       const vn = body.velocity.x * nx + body.velocity.y * ny;
       if (vn >= boost) continue;
       Sleeping.set(body, false);
-      Body.setVelocity(body, { x: body.velocity.x + nx * (boost - vn), y: body.velocity.y + ny * (boost - vn) });
+      const vx = body.velocity.x + nx * (boost - vn);
+      // Every third bounce of a pup carries it on toward the squeakies; the
+      // others go the way the surface sends them (Benton, Dec 22). Each pup
+      // counts its own bounces, split Gomas too.
+      let push = 0;
+      if (forward > 0) {
+        body.meta.hops = (body.meta.hops ?? 0) + 1;
+        if (body.meta.hops % 3 === 0) push = forward;
+      }
+      Body.setVelocity(body, { x: Math.max(vx, push || -Infinity), y: body.velocity.y + ny * (boost - vn) });
       body.meta.squish = Math.max(body.meta.squish ?? 0, 0.3);
       // a pad sparkles; a hard hop off bouncy grass kicks up a little puff
       if (!ground) game.effects.push({ kind: 'sparkle', x: body.position.x, y: body.position.y, t: 0, seed: game.steps });
-      else if (boost > 3) game.effects.push({ kind: 'puff', x: body.position.x, y: GROUND_Y, t: 0, color: '#d8f5b0', seed: game.steps });
+      else if (boost > 3) game.effects.push({ kind: 'puff', x: body.position.x, y: game.groundAt(body.position.x), t: 0, color: '#d8f5b0', seed: game.steps });
       if (!ground || body.meta.kind === 'shiba') emit('bounce', body.position.x, body.position.y);
     }
   }
@@ -581,6 +836,7 @@ export function createGame(Matter, data, levelIndex, opts = {}) {
         const ux = d > 1 ? dx / d : 0;
         const uy = d > 1 ? dy / d : -1;
         Sleeping.set(b, false);
+        unpin(b);
         Body.setVelocity(b, { x: b.velocity.x + ux * power * k, y: b.velocity.y + (uy - 0.3) * power * k });
         if (b.meta.kind !== 'shiba') damage(b, power * (0.25 + k));
       }

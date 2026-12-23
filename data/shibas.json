@@ -7,5 +7,8 @@
                "about": "Tap the screen while Goma flies to make three pups!" },
   "daifuku": { "name": "Daifuku", "radius": 28, "density": 0.004, "fur": "#f4e3c8", "cream": "#ffffff", "ability": "grow",
                "growSize": 1.9, "grownLike": "kuro", "grownBounce": 1.2, "grownPopHeight": 225, "opensWith": 2, "standIn": "kuro",
-               "about": "Tap while Daifuku flies to puff up huge! Puffed up, he smashes like Kuro and bounces off the ground." }
+               "about": "Tap while Daifuku flies to puff up huge! Puffed up, he smashes like Kuro and bounces off the ground." },
+  "yuki":    { "name": "Yuki",    "radius": 30, "density": 0.004, "fur": "#ffffff", "cream": "#e8f3ff", "fluffy": true, "ability": "dash",
+               "dashBoost": 1.6, "dashSpeed": 20, "hits": { "wood": 2.2, "brick": 0.35 }, "opensWith": 3, "standIn": "mochi",
+               "about": "Poofy as a snowball! Tap while Yuki flies to zoom forward. Yuki smashes wood, but bricks and ice are too tough." }
 }

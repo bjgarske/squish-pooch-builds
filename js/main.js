@@ -4,7 +4,7 @@ import { loadData, checkData } from './data.js';
 import { createGame, LAUNCHER, STEP_MS } from './game.js';
 import { createRenderer } from './render.js';
 import { createSound } from './sound.js';
-import { readStars, starsToSave, codeSet } from './stars.js';
+import { readStars, starsToSave, codeSet, passed, SKIPPED } from './stars.js';
 import { playerTag } from './player.js';
 import { worldStates, levelsOpen, lockedPups, pupsJoiningWith, overworldSvg, worldSvg, levelLabel, pointAt, lastInWorld, newlyOpenWorlds, MAP_W, MAP_H } from './worldmap.js';
 import { createAttemptCounter, resultButtons, resultFeedbackRow, afterThumb, sendFeedback, playSeconds } from './feedback.js';
@@ -77,6 +77,9 @@ async function start() {
   let texts = [];
   let hintTimer = 0;
   const attempts = createAttemptCounter();
+  // Losses in a row on the level being played; after three, the lose screen
+  // offers Skip (Benton, Dec 22).
+  const losses = { level: null, n: 0 };
   // New pups that have said hello (kept in memory too, for when storage is blocked).
   const metPups = (() => {
     try { return new Set(JSON.parse(localStorage.getItem(MET) || '[]')); } catch { return new Set(); }
@@ -167,6 +170,9 @@ async function start() {
     void el.getBoundingClientRect();
     el.classList.add('wiggle');
   }
+
+  // An island is drawn in two layers (land, then trees and hills over the road).
+  const wiggleIsle = (k) => { for (const el of stage.querySelectorAll(`[data-world="${k}"] .isle-pop`)) wiggle(el); };
 
   // Park the cart at distance d along the road.
   function placeCart(d, back = false) {
@@ -322,9 +328,9 @@ async function start() {
       if (!el) return;
       const k = Number(el.dataset.world);
       const st = mapState.states[k];
-      if (st.comingSoon) { wiggle(el.querySelector('.isle-pop')); sound.play('squeak'); bubble(`${st.world.name} is coming soon!`); return; }
+      if (st.comingSoon) { wiggleIsle(k); sound.play('squeak'); bubble(`${st.world.name} is coming soon!`); return; }
       if (!st.open) {
-        wiggle(el.querySelector('.isle-pop'));
+        wiggleIsle(k);
         sound.play('thud');
         const before = mapState.states[k - 1]?.world.name;
         if (st.needStars !== null) bubble(`Get ${st.needStars} stars to open ${st.world.name}! You have ${st.totalStars}.`);
@@ -423,7 +429,10 @@ async function start() {
     $('#result-title').textContent = won ? 'Squished it!' : 'So close!';
     $('#result-stars').textContent = won ? '★'.repeat(game.stars) + '☆'.repeat(3 - game.stars) : '';
     $('#result-score').textContent = `Score ${game.score}`;
-    const buttons = resultButtons(won);
+    if (losses.level !== id) { losses.level = id; losses.n = 0; }
+    losses.n = won ? 0 : losses.n + 1;
+    const buttons = resultButtons(won, losses.n);
+    $('#btn-skip').hidden = !buttons.skip;
     $('#btn-again').hidden = !buttons.again;
     $('#btn-thumb-up').hidden = !buttons.up;
     $('#btn-thumb-down').hidden = !buttons.down;
@@ -433,6 +442,24 @@ async function start() {
   }
 
   $('#btn-play').addEventListener('click', () => { sound.unlock(); showOverworld(); });
+  // Reset progress (title screen, Benton, Dec 22), after an "are you sure?".
+  $('#btn-reset').addEventListener('click', () => { sound.unlock(); $('#reset-ask').hidden = false; });
+  $('#btn-reset-no').addEventListener('click', () => { $('#reset-ask').hidden = true; });
+  $('#btn-reset-yes').addEventListener('click', () => {
+    for (const k of Object.keys(stars)) delete stars[k];
+    saveStars(stars);
+    for (const key of [SEEN, SEEN_WORLDS, MET]) { try { localStorage.removeItem(key); } catch { /* storage blocked */ } }
+    seenOpen = null;
+    const first = worldStates(data, stars, lockLevels)[0];
+    seenWorlds = new Set(first ? [first.world.set] : []);
+    metPups.clear();
+    for (const k of Object.keys(cartAtStop)) delete cartAtStop[k];
+    mapState.world = 0;
+    losses.level = null;
+    attempts.reset();
+    $('#reset-ask').hidden = true;
+    sound.play('pop');
+  });
   $('#btn-levels-back').addEventListener('click', () => showWorld(mapState.world));
   $('#btn-home').addEventListener('click', backToMap);
   $('#btn-restart').addEventListener('click', () => game && playLevel(game.levelIndex));
@@ -456,6 +483,19 @@ async function start() {
     if (next.go === 'level') playLevel(next.levelIndex, true);
     else backToMap();
   }
+  // Skip (after three losses in a row): the level is saved with 0 stars, so
+  // the next one opens, and play goes on to it, or to the map at the end of
+  // a world. Winning it later still gives its stars.
+  $('#btn-skip').addEventListener('click', () => {
+    if (!game || game.state !== 'lost') return;
+    const i = game.levelIndex;
+    const id = game.level.id;
+    if (!passed(stars, id)) { stars[id] = SKIPPED; saveStars(stars); }
+    losses.level = null;
+    lastTry = null;
+    if (lastInWorld(data.levels, i) || newlyOpenWorlds(worldStates(data, stars, lockLevels), seenWorlds).size) { finishWorld(); return; }
+    playLevel(i + 1, true);
+  });
   $('#btn-thumb-up').addEventListener('click', () => thumb('up'));
   $('#btn-thumb-down').addEventListener('click', () => thumb('down'));
   $('#btn-result-levels').addEventListener('click', backToMap);

@@ -54,11 +54,13 @@ export function buildFeedbackRow({ version, levelId, thumb, attempts, pups, star
 }
 
 // What the result screen shows. A win offers Again, 👍 and 👎 (plus the small
-// Levels button). A loss offers only two big buttons: Again and 👎.
-export function resultButtons(won) {
+// Levels button). A loss offers only two big buttons: Again and 👎, and after
+// the third loss in a row on that level, Skip too (Benton, Dec 22).
+export const SKIP_AFTER_LOSSES = 3;
+export function resultButtons(won, losses = 0) {
   return won
-    ? { again: true, up: true, down: true, levels: true }
-    : { again: true, up: false, down: true, levels: false };
+    ? { again: true, up: true, down: true, levels: true, skip: false }
+    : { again: true, up: false, down: true, levels: false, skip: losses >= SKIP_AFTER_LOSSES };
 }
 
 // The row for a try that ended (thumb '') or a thumb tap on the result screen.

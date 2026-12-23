@@ -36,6 +36,8 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .thumb-btn.down { background: #ffb3a7; box-shadow: 0 6px 0 #c9665a; }
 .thumb-btn:active { transform: translateY(4px); box-shadow: none; }
 .big-btn.alt { background: #7bc8f6; box-shadow: 0 6px 0 #3a86c8; }
+.big-btn.skip { background: #b9a4f0; box-shadow: 0 6px 0 #6f55b8; }
+#title .panel { position: relative; }
 .big-btn:active, .round-btn:active, .level-btn:active { transform: translateY(4px); box-shadow: none; }
 .version { font-size: 14px; color: #a0522d; opacity: 0.7; margin: 4px 0 0; }
 .small-btn { font-size: 20px; background: transparent; color: #a0522d; text-decoration: underline; margin-top: 6px; }

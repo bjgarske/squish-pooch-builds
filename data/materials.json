@@ -6,5 +6,6 @@
   "stone":     { "density": 0.0040, "friction": 0.9, "restitution": 0.0,  "strength": 0,   "color": "#a8b3bd", "edge": "#6f7b85", "pattern": "dots" },
   "popper":    { "density": 0.0012, "friction": 0.7, "restitution": 0.05, "strength": 3, "color": "#ffb347", "edge": "#c46a10", "pattern": "popper", "burst": 180, "burstPower": 9 },
   "bouncy":    { "density": 0.0030, "friction": 0.8, "restitution": 0.3,  "strength": 0, "color": "#5fd4a0", "edge": "#1f8f62", "pattern": "spring", "bounce": 15 },
-  "balloon":   { "density": 0.0003, "friction": 0.3, "restitution": 0.5,  "strength": 0.5, "color": "#ff5d73", "edge": "#c23047", "pattern": "balloon", "lift": 0.06 }
+  "balloon":   { "density": 0.0003, "friction": 0.3, "restitution": 0.5,  "strength": 0.5, "color": "#ff5d73", "edge": "#c23047", "pattern": "balloon", "lift": 0.06 },
+  "ice":       { "density": 0.0008, "friction": 0.005, "restitution": 0.1, "strength": 120, "color": "#c4ecff", "edge": "#5fa8d8", "pattern": "ice", "frictionAir": 0.002 }
 }

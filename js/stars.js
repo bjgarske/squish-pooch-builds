@@ -27,13 +27,22 @@ function keep(stars, code, n) {
   if (code && okStars(n) && (stars[code] ?? 0) < n) stars[code] = n;
 }
 
+// A level skipped after three losses (Benton, Dec 22) is saved with 0 stars:
+// it counts as passed, so the next level opens, but it shows no stars.
+export const SKIPPED = 0;
+export const passed = (stars, code) => Number.isInteger(stars?.[code]) && stars[code] >= 0;
+
 // saved: what was in storage (already parsed). Returns { stars, moved }, where
 // stars maps level code -> 1..3 and moved says an older save was converted.
 export function readStars(saved) {
   const stars = {};
   if (!saved || typeof saved !== 'object') return { stars, moved: false };
   if (saved.byCode && typeof saved.byCode === 'object') {
-    for (const [code, n] of Object.entries(saved.byCode)) if (CODE_RE.test(code)) keep(stars, code, n);
+    for (const [code, n] of Object.entries(saved.byCode)) {
+      if (!CODE_RE.test(code)) continue;
+      if (n === SKIPPED && !(code in stars)) stars[code] = SKIPPED;
+      else keep(stars, code, n);
+    }
     return { stars, moved: false };
   }
   if (saved.byId && typeof saved.byId === 'object') {

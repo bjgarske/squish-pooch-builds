@@ -18,7 +18,18 @@
       <p id="subtitle-text"></p>
       <canvas id="title-pup" class="pup-icon big" title="Tap me!"></canvas>
       <button id="btn-play" class="big-btn">Play</button>
+      <button id="btn-reset" class="small-btn">Reset progress</button>
       <p id="version-text" class="version"></p>
+    </div>
+    <div id="reset-ask" class="overlay" hidden>
+      <div class="panel">
+        <h2>Are you sure?</h2>
+        <p>This clears every star and locks the worlds again, so you start from the very first level.</p>
+        <div class="row">
+          <button id="btn-reset-yes" class="big-btn">Yes, reset</button>
+          <button id="btn-reset-no" class="big-btn alt">No, keep</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -67,6 +78,7 @@
         <div id="result-score"></div>
         <div class="row">
           <button id="btn-again" class="big-btn alt">Again</button>
+          <button id="btn-skip" class="big-btn skip" hidden>Skip ⏭</button>
           <span id="thumbs" class="row">
             <button id="btn-thumb-up" class="thumb-btn up" aria-label="I liked this level">👍</button>
             <button id="btn-thumb-down" class="thumb-btn down" aria-label="I did not like this level">👎</button>
